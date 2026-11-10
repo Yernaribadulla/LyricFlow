@@ -1,0 +1,14 @@
+{
+  "scope": "Fixture provider; real backend and Chromium; short run, not a soak test",
+  "python": "3.13.17",
+  "logical_cpus": 12,
+  "backend_idle_cpu_percent_one_core_10s": 0.2,
+  "backend_idle_rss_mib": 54.41,
+  "backend_active_cpu_percent_one_core_15s": 0.21,
+  "backend_active_rss_mib": 54.8,
+  "backend_rss_delta_mib_15s": 0.16,
+  "headless_overlay_raf_median_ms": 16.7,
+  "headless_overlay_raf_p95_ms": 16.7,
+  "headless_overlay_raf_mean_fps": 60.0,
+  "note": "RAF cadence is not proof of GPU compositing quality or OBS output FPS. CPU percent is relative to one logical CPU. Chromium RAM is not included in backend RSS."
+}

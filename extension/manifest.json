@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "LyricFlow — Browser Bridge",
+  "version": "0.2.0",
+  "description": "Send local media metadata and playback position to LyricFlow. No audio recording.",
+  "minimum_chrome_version": "120",
+  "permissions": ["storage", "alarms", "activeTab", "tabCapture", "offscreen"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "background": {"service_worker": "background.js"},
+  "options_page": "options.html",
+  "action": {"default_popup": "options.html", "default_title": "Connect LyricFlow"},
+  "commands": {"capture-music": {"suggested_key": {"default": "Alt+Shift+L"}, "description": "Start music-only beat effects in this tab"}},
+  "content_scripts": [
+    {"matches": ["http://*/*", "https://*/*"], "js": ["adapters.js", "main.js"], "world": "MAIN", "run_at": "document_start", "all_frames": true},
+    {"matches": ["http://*/*", "https://*/*"], "js": ["content.js"], "run_at": "document_start", "all_frames": true}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "scope": "Real Chromium + extension + FastAPI, synthetic YouTube page and provider",
+  "checks": [
+    "YouTube adapter -> real extension -> backend -> fixture provider",
+    "pause freezes position; forward seek selects line",
+    "reverse seek; 2x playback",
+    "track change clears old lyrics; missing lyrics hidden",
+    "browser and overlay reload restore state",
+    "YouTube Music adapter; explicit source remains selected across competing events",
+    "dashboard save; font update; hide on pause; minimal; enhanced karaoke word timing; plain text stays unsynchronized",
+    "network loss + backend restart; extension and overlay reconnect; source preference persists",
+    "transparent background verified by computed CSS and PNG"
+  ]
+}

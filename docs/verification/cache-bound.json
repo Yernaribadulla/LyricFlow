@@ -1,0 +1,7 @@
+{
+  "scenario": "35 entries of 2,000,000 characters; then one oversized entry",
+  "bounded_cache_json_bytes": 66000066,
+  "oldest_evicted": true,
+  "oversized_entry_rejected": true,
+  "configured_json_budget_bytes": 67108864
+}

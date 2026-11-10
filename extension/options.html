@@ -1,0 +1,13 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>LyricFlow bridge</title>
+<link rel="stylesheet" href="options.css"><body><h1>LyricFlow <span>BRIDGE</span></h1>
+<p>Один раз подключите расширение к приложению. Скопируйте локальный токен из панели LyricFlow.</p>
+<form><label>Локальный токен<input id="token" type="password" required autocomplete="off"></label>
+<label>Порт<input id="port" type="number" min="1024" max="65535" value="8765"></label>
+<button>Подключить</button></form><p id="status" role="status"></p>
+<hr><h2>Эффекты только из музыки</h2>
+<p class="note">Откройте это меню на вкладке с музыкой. Звук игры и других вкладок не захватывается.</p>
+<button id="capture-start" type="button">Эффекты из этой вкладки</button>
+<button id="capture-stop" type="button">Остановить захват</button>
+<p id="capture-status" role="status"></p>
+<p class="note">Alt+Shift+L — начать захват музыкальной вкладки. В LyricFlow включите эффекты в «Оформлении». Аудио не сохраняется и не передаётся: отправляются только уровни громкости и баса. После обновления расширения обновите музыкальные вкладки.</p>
+<script src="options.js"></script></body></html>

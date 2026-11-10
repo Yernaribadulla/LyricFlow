@@ -1,0 +1,28 @@
+{
+  "scope": "Real youtube.com + unpacked extension + production LRCLIB provider; no mocks",
+  "video": {
+    "paused": false,
+    "position": 11.913589,
+    "duration": 207.981,
+    "readyState": 4,
+    "error": null
+  },
+  "windows_media": "Available",
+  "track": {
+    "title": "On & On (feat. Daniel Levi)",
+    "artist": "Cartoon, Jéja",
+    "album": "",
+    "duration": 207.981,
+    "media_id": "K4DyBUG242c"
+  },
+  "playing": true,
+  "lyrics_mode": "synced",
+  "lyrics_lines": 40,
+  "status": "Synchronized lyrics",
+  "page_title": "Cartoon, Jéja - On & On (feat. Daniel Levi) | Electronic Pop | NCS - Copyright Free Music - YouTube",
+  "pause_frozen": true,
+  "seek_overlay_matches_lrc": true,
+  "seek_backend_position_error_ms": 0.0,
+  "transparent_body": "rgba(0, 0, 0, 0)",
+  "playback_position_max_error_ms_5_samples": 2.67
+}

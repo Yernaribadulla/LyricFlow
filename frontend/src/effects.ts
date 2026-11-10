@@ -1,0 +1,114 @@
+import type {AudioFrame, Settings} from './types';
+
+interface Particle {x: number; y: number; vx: number; vy: number; age: number; life: number; radius: number}
+interface Ring {age: number; energy: number}
+
+/** Audio-driven decoration. No audio, persistent timers, or lyric timing changes. */
+export class BeatEffects {
+  readonly canvas = document.createElement('canvas');
+  private context: CanvasRenderingContext2D;
+  private audio: AudioFrame|null = null;
+  private received = -Infinity;
+  private seenBeat: number|null = null;
+  private pendingBeat = false;
+  private impulse = 0;
+  private lastTime = 0;
+  private particles: Particle[] = [];
+  private rings: Ring[] = [];
+  private width = 0; private height = 0;
+  private active = false;
+  private baseShadow = '';
+
+  constructor(root: HTMLElement, private stage: HTMLElement) {
+    this.canvas.className = 'beat-canvas';
+    this.canvas.setAttribute('aria-hidden','true');
+    root.prepend(this.canvas);
+    this.context = this.canvas.getContext('2d')!;
+    const resize = () => {
+      this.width = innerWidth; this.height = innerHeight;
+      // Cap density to keep 4K browser sources economical.
+      const density = Math.min(devicePixelRatio || 1, 1.5);
+      this.canvas.width = Math.round(this.width * density);
+      this.canvas.height = Math.round(this.height * density);
+      this.context.setTransform(density,0,0,density,0,0);
+    };
+    addEventListener('resize', resize); resize();
+  }
+
+  receive(frame: AudioFrame) {
+    if (this.seenBeat !== null && frame.beat > this.seenBeat && frame.available) this.pendingBeat = true;
+    this.seenBeat = frame.beat;
+    this.audio = frame; this.received = performance.now();
+  }
+
+  reset() {this.received = -Infinity; this.pendingBeat = false;}
+
+  render(settings: Settings, visible: boolean, reducedMotion: boolean, now = performance.now()) {
+    const dt = Math.min(.05, Math.max(0, (now - this.lastTime) / 1000)); this.lastTime = now;
+    const audible = (this.audio?.level || 0) > .004 || this.impulse > .005 || this.particles.length > 0;
+    const enabled = settings.fx_enabled && visible && audible && !reducedMotion && this.audio?.available && now - this.received < 400;
+    this.baseShadow = `0 3px ${settings.shadow}px #000, 0 0 ${settings.glow}px ${settings.color}55`;
+    if (!enabled) {
+      if (this.active) {
+        this.context.clearRect(0,0,this.width,this.height);
+        this.stage.style.transform = 'translate(-50%,-50%)'; this.stage.style.textShadow = this.baseShadow;
+      }
+      this.active = false; this.impulse = 0; this.pendingBeat = false;
+      this.particles.length = 0; this.rings.length = 0;
+      this.canvas.dataset.active = 'false'; this.canvas.dataset.particles = '0';
+      return;
+    }
+    this.active = true; this.canvas.dataset.active = 'true';
+    const force = settings.fx_intensity;
+    const energy = Math.min(1, (this.audio!.bass * .8 + this.audio!.level * .2));
+    const x = this.width * settings.position_x / 100, y = this.height * settings.position_y / 100;
+    if (this.pendingBeat) {
+      this.pendingBeat = false; this.impulse = Math.max(.35, energy);
+      if (settings.fx_waves) this.rings.push({age:0, energy:Math.max(.3,energy)});
+      if (settings.fx_particles) {
+        const count = Math.round(7 + 12 * energy * force);
+        for (let i=0;i<count;i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = (30 + Math.random()*100) * force;
+          this.particles.push({x:x+(Math.random()-.5)*Math.min(500,this.width*.5), y:y+(Math.random()-.5)*50,
+            vx:Math.cos(angle)*speed, vy:Math.sin(angle)*speed-20, age:0, life:.7+Math.random()*.7, radius:1+Math.random()*2.5});
+        }
+      }
+    }
+    this.particles = this.particles.slice(-90); this.rings = this.rings.slice(-5);
+    this.impulse *= Math.exp(-dt*7);
+    const scale = settings.fx_pulse ? 1 + this.impulse * .055 * force : 1;
+    this.stage.style.transform = `translate(-50%,-50%) scale(${scale.toFixed(4)})`;
+    this.stage.style.textShadow = settings.fx_glow
+      ? `${this.baseShadow}, 0 0 ${(8+this.impulse*38)*force}px ${settings.fx_color}` : this.baseShadow;
+    const ctx = this.context; ctx.clearRect(0,0,this.width,this.height);
+    ctx.strokeStyle = settings.fx_color; ctx.fillStyle = settings.fx_color;
+    const span = Math.min(settings.max_width*.55, this.width*.42);
+    if (settings.fx_waves) {
+      for (let layer=0;layer<2;layer++) {
+        ctx.beginPath(); ctx.lineWidth = 1.2+layer*.5; ctx.globalAlpha = (.12+energy*.28)*force;
+        for (let i=0;i<=60;i++) {
+          const t = i/60, taper = Math.sin(t*Math.PI);
+          const wave = Math.sin(t*Math.PI*6-now*.002+layer*1.5)*(4+energy*24)*force*taper;
+          const px = x+(t-.5)*span*2, py = y+settings.font_size*1.1+wave+layer*9;
+          if (!i) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+        }
+        ctx.stroke();
+      }
+      this.rings = this.rings.filter(ring => (ring.age+=dt)<.9);
+      for (const ring of this.rings) {
+        ctx.globalAlpha = Math.max(0,(1-ring.age/.9)*.28*force); ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.ellipse(x,y,span*(.3+ring.age*.7),25+ring.age*100*ring.energy,0,0,Math.PI*2);ctx.stroke();
+      }
+    } else this.rings.length=0;
+    if (settings.fx_particles) {
+      this.particles = this.particles.filter(particle => (particle.age+=dt)<particle.life);
+      for (const p of this.particles) {
+        p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy-=10*dt;
+        ctx.globalAlpha = Math.max(0,(1-p.age/p.life)*.65*force);
+        ctx.beginPath();ctx.arc(p.x,p.y,p.radius,0,Math.PI*2);ctx.fill();
+      }
+    } else this.particles.length=0;
+    ctx.globalAlpha=1;this.canvas.dataset.particles=String(this.particles.length);
+  }
+}
