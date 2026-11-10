@@ -12,7 +12,7 @@ export function mountDashboard(root: HTMLElement, token: string) {
   }
   root.innerHTML = `<aside class="sidebar"><a class="brand" href="/"><span class="brand-mark">≋</span>LyricFlow<span class="beta">BETA</span></a>
     <div class="nav-label">WORKSPACE</div><nav><button class="nav active" data-tab="studio">${icon('wave')}<span>Студия</span></button><button class="nav" data-tab="appearance">${icon('appearance')}<span>Оформление</span></button><button class="nav" data-tab="playback">${icon('playback')}<span>Воспроизведение</span></button><button class="nav" data-tab="overlay">${icon('overlay')}<span>Оверлей</span></button><button class="nav" data-tab="system">${icon('system')}<span>Система</span></button></nav>
-    <div class="sidebar-bottom"><span class="status-dot" id="connection-dot"></span><span id="connection">Подключение…</span><small>LOCAL ENGINE · v0.2.0</small></div></aside>
+    <div class="sidebar-bottom"><span class="status-dot" id="connection-dot"></span><span id="connection">Подключение…</span><small>LOCAL ENGINE · v0.3.0</small></div></aside>
     <main class="workspace"><header><div><div class="eyebrow">YOUR MUSIC, IN MOTION</div><h1 id="page-title">Студия</h1></div><a id="open-overlay" class="button" target="_blank">Открыть оверлей ↗</a></header>
     <section data-panel="studio"><div class="studio-grid"><div class="preview-card"><div class="card-heading"><span><span class="status-dot"></span>LIVE PREVIEW</span><span class="muted" id="canvas-size">1920 × 1080</span></div><div class="preview-screen"><div class="preview-empty" id="preview-empty"><div class="empty-wave">▂ ▅ █ ▃ ▆ ▂</div><h2>Включите свою музыку</h2><p>Подключите расширение и запустите песню.<br>Синхронизированный текст появится здесь.</p></div><div class="preview-viewport"><iframe title="Предпросмотр прозрачного оверлея" id="preview"></iframe></div><div class="preview-watermark">TRANSPARENT CANVAS</div></div><div class="preview-footer"><span>◉ Прозрачный фон</span><span>Анимация следует за музыкой</span></div></div>
     <div class="now-card"><div class="eyebrow">СЕЙЧАС ИГРАЕТ</div><div class="album-art">≋</div><h2 id="track-title">Ожидание музыки</h2><p id="track-artist">YouTube · YouTube Music · HTML5</p><div class="progress"><div id="progress-fill"></div></div><div class="time-row"><span id="position">0:00</span><span id="duration">0:00</span></div><div class="track-status" id="playback-status">Нет активного источника</div><div class="provider-status" id="lyrics-status">Подключите браузер</div></div></div>
@@ -31,6 +31,9 @@ export function mountDashboard(root: HTMLElement, token: string) {
   const previewTitle = el('preview-empty').querySelector('h2')!;
   const previewDescription = el('preview-empty').querySelector('p')!;
   const previewActions = document.createElement('div'); previewActions.className = 'preview-actions';
+  const sourceCheck = document.createElement('p'); sourceCheck.className='provider-status';sourceCheck.id='source-check';el('lyrics-status').after(sourceCheck);
+  const personalButton = document.createElement('button'); personalButton.type='button'; personalButton.textContent='Оверлей для себя';personalButton.className='button';el('open-overlay').before(personalButton);
+  personalButton.onclick = async () => {try {await api('desktop/personal',{});toast('Личное окно открыто. Подведите мышь к верхнему краю для меню.');} catch(error) {toast((error as Error).message,true);}};
   previewActions.innerHTML = '<button type="button" class="primary" id="preview-action" hidden>Открыть текст</button><button type="button" id="preview-import" hidden>Импорт LRC</button>';
   el('preview-empty').append(previewActions);
   let toastTimer: ReturnType<typeof setTimeout>;
@@ -56,6 +59,7 @@ export function mountDashboard(root: HTMLElement, token: string) {
   field('appearance','shadow','Тень, px','number',0,60); field('appearance','glow','Свечение, px','number',0,60);
   field('appearance','line_spacing','Межстрочный интервал','number',1,3,.1); field('appearance','max_width','Максимальная ширина, px','number',200,3840);
   field('appearance','alignment','Выравнивание','text',undefined,undefined,1,['left','center','right']);
+  field('appearance','backing_vocals','Второй голос в скобках: subtle / normal / hide','text',undefined,undefined,1,['subtle','normal','hide']);
   field('appearance','animation_ms','Длительность анимации, мс','number',0,2000,10); field('appearance','intensity','Интенсивность движения','number',0,2,.1);
   const audioNotice = document.createElement('section'); audioNotice.className='card audio-notice';
   audioNotice.innerHTML='<h2>Эффекты под бит</h2><p>Пульсация, свечение, волны и частицы реагируют только на выбранную вкладку с музыкой. Звуки игры, Discord и других вкладок не влияют на эффекты. Звук анализируется локально и не сохраняется.</p><div class="audio-meter"><i id="audio-meter-fill"></i></div><p id="audio-status" role="status">Эффекты выключены</p><small>Включите эффекты ниже и сохраните настройки. Затем на вкладке с музыкой откройте расширение LyricFlow и нажмите «Эффекты из этой вкладки». При паузе или потере связи анимация останавливается.</small>';
@@ -65,6 +69,15 @@ export function mountDashboard(root: HTMLElement, token: string) {
   field('appearance','fx_waves','Световые волны','checkbox'); field('appearance','fx_particles','Частицы','checkbox');
   field('appearance','fx_intensity','Сила эффектов','number',0,1.5,.1); field('appearance','fx_sensitivity','Чувствительность к ударам','number',.5,3,.1);
   field('appearance','fx_color','Цвет эффектов','color');
+  field('appearance','fx_halo','Световой ореол под бит','checkbox');field('appearance','fx_spark_rays','Лучи под бит','checkbox');
+  field('playback','auto_karaoke','Автоматически включать karaoke при разметке слов','checkbox');
+  field('playback','show_lyrics_status','Показывать в оверлее статус отсутствующего текста','checkbox');
+  field('playback','show_intro',"Показывать music's coming... перед первой строкой",'checkbox');
+  field('playback','show_music_gaps','Значок музыки в отмеченных проигрышах','checkbox');
+  field('playback','compare_sources','Сверять данные браузера и Windows','checkbox');
+  field('playback','compare_catalogs','Сравнивать тексты LRCLIB и lyrics.ovh','checkbox');
+  field('playback','duration_filter','Фильтровать результаты по длительности','checkbox');
+  field('playback','duration_tolerance_seconds','Допуск длительности, сек','number',1,30,.5);
   field('playback','offset_ms','Сдвиг текста, мс','number',-30000,30000,10); field('playback','latency_ms','Компенсация задержки, мс','number',-3000,3000,10);
   field('playback','auto_detection','Автовыбор источника','checkbox'); field('playback','auto_hide','Скрывать при отсутствии текста','checkbox'); field('playback','hide_on_pause','Скрывать на паузе','checkbox');
   field('overlay','width','Ширина холста','number',320,7680); field('overlay','height','Высота холста','number',180,4320);
@@ -143,7 +156,8 @@ export function mountDashboard(root: HTMLElement, token: string) {
       if (!results.length) el('search-results').textContent = 'Результатов нет. Уточните название или импортируйте LRC.';
       for (const result of results) {
         const row = document.createElement('button'); row.type = 'button'; row.className = 'search-result';
-        row.textContent = `${result.artist} — ${result.title} · ${Math.round(result.duration)} сек · ${result.synced ? 'LRC' : 'Обычный текст'}`;
+        const delta = current?.duration && result.duration ? ` · Δ ${Math.abs(current.duration-result.duration).toFixed(1)} сек` : '';
+        row.textContent = `${result.artist} — ${result.title} · ${result.provider || 'LRCLIB'} · ${result.duration ? Math.round(result.duration)+' сек' : 'длительность неизвестна'}${delta} · ${result.synced ? 'LRC' : 'Обычный текст'}`;
         row.onclick = guarded(async () => {await api('lyrics/apply', {record_id: result.id, track_identity: identity}); toast('Текст выбран');});
         el('search-results').append(row);
       }
@@ -167,6 +181,7 @@ export function mountDashboard(root: HTMLElement, token: string) {
     el('playback-status').textContent = state.source_id ? state.playing ? '▶ Воспроизведение' : 'Ⅱ На паузе' : 'Нет активного источника';
     const presentation = lyricsPresentation(state);
     el('lyrics-status').textContent = presentation.status;
+    el('source-check').textContent = [state.source_note, state.lyrics.metadata?.catalog_check, state.lyrics.metadata?.duration_delta ? `Расхождение длительности: ${state.lyrics.metadata.duration_delta} сек` : ''].filter(Boolean).join(' · ');
     el('plain-lyrics').textContent = state.lyrics.plain || 'Обычный текст отсутствует.';
     el('preview-empty').hidden = presentation.hidden;
     previewTitle.textContent = presentation.title;

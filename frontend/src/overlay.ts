@@ -1,12 +1,15 @@
 import {connect} from './socket';
 import {activeLine, SyncClock} from './sync';
 import {BeatEffects} from './effects';
+import {effectiveMode, overlayScene, vocalParts} from './overlay-scene';
 import type {Line, Settings, State} from './types';
 
 export function mountOverlay(root: HTMLElement, token: string) {
   document.body.className = 'overlay-page';
+  const personal = new URLSearchParams(location.search).get('personal') === '1';
   if (new URLSearchParams(location.search).get('chroma') === '1') document.body.classList.add('chroma');
   const stage = document.createElement('div'); stage.className = 'lyric-stage'; root.append(stage);
+  const notice = document.createElement('div'); notice.className = 'overlay-notice'; notice.hidden = true; stage.append(notice);
   const effects = new BeatEffects(root, stage);
   let closeAudio: (() => void)|null = null;
   const slots = [-1, 0, 1].map(offset => {
@@ -16,18 +19,20 @@ export function mountOverlay(root: HTMLElement, token: string) {
   let state: State|null = null, settings: Settings, index = -99, version = -1, lines: Line[] = [], times: number[] = [];
   let connected = false, lastEvent = 0, wordIndex = -1, lastSettings = '', wordTimes: number[] = [];
   const clock = new SyncClock(), reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let mode: Settings['mode'] = 'cinematic', sceneKey = '';
   function applySettings(s: Settings) {
     const key = JSON.stringify(s); if (key === lastSettings) return; lastSettings = key;
     stage.style.fontFamily = s.font_family;
-    stage.style.fontSize = `${s.mode === 'compact' ? Math.min(36, s.font_size) : s.font_size}px`;
+    stage.style.fontSize = `${s.mode === 'compact' || personal ? Math.min(36, s.font_size) : s.font_size}px`;
     stage.style.fontWeight = String(s.font_weight);
     stage.style.width = `min(${s.max_width}px, 92vw)`;
-    stage.style.left = `${s.position_x}%`; stage.style.top = `${s.position_y}%`;
+    stage.style.left = `${personal ? 50 : s.position_x}%`; stage.style.top = `${personal ? 60 : s.position_y}%`;
     stage.style.textAlign = s.alignment; stage.style.lineHeight = String(s.line_spacing);
     stage.style.setProperty('--active', s.color); stage.style.setProperty('--inactive', s.inactive_color);
     stage.style.setProperty('--outline', `${s.outline}px`);
     stage.style.textShadow = `0 3px ${s.shadow}px #000, 0 0 ${s.glow}px ${s.color}55`;
     stage.dataset.mode = s.mode; index = -99;
+    stage.dataset.backing = s.backing_vocals;
   }
   connect('overlay', token, (event, latency) => {
     state = event.state; settings = state.settings; connected = true; lastEvent = performance.now();
@@ -43,28 +48,47 @@ export function mountOverlay(root: HTMLElement, token: string) {
   function setText(element: HTMLElement, line: Line|undefined, karaoke: boolean) {
     element.replaceChildren();
     if (!line) return;
+    let depth = 0;
+    const appendVocal = (target: HTMLElement, text: string) => {
+      const result = vocalParts(text, depth); depth = result.depth;
+      for (const part of result.parts) {
+        if (!part.backing) target.append(document.createTextNode(part.text));
+        else {const backing = document.createElement('span'); backing.className='backing-vocal';backing.textContent=part.text;target.append(backing);}
+      }
+    };
     if (karaoke && line.words.length) {
       // Preserve prefix text before the first timed word, if present.
       const joined = line.words.map(word => word.text).join('').trim();
-      if (line.text.endsWith(joined)) element.append(document.createTextNode(line.text.slice(0, line.text.length - joined.length)));
-      for (const word of line.words) {const span = document.createElement('span'); span.textContent = word.text; span.className = 'word'; element.append(span);}
-    } else element.textContent = line.text;
+      if (line.text.endsWith(joined)) appendVocal(element,line.text.slice(0, line.text.length - joined.length));
+      for (const word of line.words) {const span = document.createElement('span'); appendVocal(span,word.text); span.className = 'word'; element.append(span);}
+    } else appendVocal(element,line.text);
   }
   function frame() {
     requestAnimationFrame(frame);
     if (!state || !settings) return;
     const position = clock.value() + (settings.offset_ms + settings.latency_ms) / 1000;
     const next = activeLine(times, position);
+    const currentMode = effectiveMode(settings, lines);
+    if (mode !== currentMode) {mode=currentMode;index=-99;}
+    stage.dataset.mode=mode;
+    const scene = overlayScene(state,position,next);
+    const nextSceneKey = scene.kind + ':' + scene.text;
+    if (sceneKey !== nextSceneKey) {
+      sceneKey=nextSceneKey;notice.textContent=scene.text;notice.hidden=scene.kind!=='notice';
+      stage.classList.toggle('is-notice',scene.kind==='notice');
+      notice.setAttribute('aria-label',scene.text==='♫'?'Музыкальный проигрыш':scene.text);
+      notice.classList.toggle('music-symbol',scene.text==='♫');
+    }
     const stale = state.playing && performance.now() - lastEvent > 12000;
     const hidden = !connected || stale || (settings.hide_on_pause && !state.playing) ||
-      (settings.auto_hide && (state.lyrics.mode !== 'synced' || next < 0 || !lines[next]?.text));
+      scene.kind === 'empty';
     const opacity = hidden ? '0' : '1'; if (stage.style.opacity !== opacity) stage.style.opacity = opacity;
-    effects.render(settings, !hidden && state.playing, reduced.matches);
+    effects.render(personal ? {...settings,position_x:50,position_y:60,font_size:Math.min(36,settings.font_size)} : settings, !hidden && state.playing, reduced.matches);
     if (next !== index) {
       const prior = index; index = next; wordIndex = -1;
       wordTimes = lines[index]?.words.map(word => word.time) || [];
       slots.forEach((element, i) => {
-        const line = lines[index + i - 1]; setText(element, line, i === 1 && settings.mode === 'karaoke');
+        const line = lines[index + i - 1]; setText(element, line, i === 1 && mode === 'karaoke');
         element.getAnimations().forEach(animation => animation.cancel());
         if (!reduced.matches && settings.animation_ms && connected) {
           const direction = index < prior ? -1 : 1;
@@ -74,11 +98,8 @@ export function mountOverlay(root: HTMLElement, token: string) {
           ], {duration: settings.animation_ms, easing: 'cubic-bezier(.2,.75,.25,1)'});
         }
       });
-      if (state.lyrics.mode !== 'synced' && !settings.auto_hide) {
-        slots[1].textContent = state.lyrics.mode === 'plain' ? 'Текст без синхронизации — см. панель' : state.status;
-      }
     }
-    if (settings.mode === 'karaoke' && lines[index]?.words.length) {
+    if (mode === 'karaoke' && lines[index]?.words.length) {
       const active = activeLine(wordTimes, position);
       if (active !== wordIndex) {wordIndex = active; slots[1].querySelectorAll('.word').forEach((el, i) => el.classList.toggle('sung', i <= active));}
     }

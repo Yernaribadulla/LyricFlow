@@ -4,6 +4,7 @@ import os
 import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
+from queue import Full
 from typing import Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, WebSocket, WebSocketDisconnect
@@ -13,8 +14,9 @@ from pydantic import Field, ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .audio import AudioService
+from .catalogs import LyricsCatalogs
 from .engine import Engine
-from .lyrics import parse_lrc, score
+from .lyrics import duration_matches, parse_lrc, score
 from .models import BrowserAudioEvent, BrowserEvent, Model, Settings, Track
 from .providers import LRCLib
 from .storage import Storage, data_directory
@@ -44,7 +46,9 @@ class ApplyLyrics(Model):
     track_identity: str
 
 
-def create_app(directory: Path | None = None, provider_factory=LRCLib, windows: bool = True) -> FastAPI:
+def create_app(
+    directory: Path | None = None, provider_factory=LyricsCatalogs, windows: bool = True
+) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app):
         store = Storage(directory or data_directory())
@@ -64,7 +68,7 @@ def create_app(directory: Path | None = None, provider_factory=LRCLib, windows: 
             await engine.close()
             store.close()
 
-    app = FastAPI(title="LyricFlow", version="0.2.0", lifespan=lifespan)
+    app = FastAPI(title="LyricFlow", version="0.3.0", lifespan=lifespan)
     # LAN requires explicit launcher setting. A token is still required for all data.
     allowed = ["127.0.0.1", "localhost", "testserver"]
     if os.getenv("LYRICFLOW_LAN") == "1":
@@ -98,9 +102,21 @@ def create_app(directory: Path | None = None, provider_factory=LRCLib, windows: 
 
     protected = [Depends(authorize)]
 
+    @app.post("/api/desktop/personal", dependencies=protected)
+    async def personal_overlay():
+        if not engine().desktop_available:
+            raise HTTPException(
+                409, "Запустите настольную версию LyricFlow без --headless для личного оверлея"
+            )
+        try:
+            engine().desktop_requests.put_nowait("personal")
+        except Full:
+            raise HTTPException(429, "Окно уже открывается") from None
+        return {"ok": True}
+
     @app.get("/api/health")
     def health():
-        return {"status": "ok", "version": "0.2.0"}
+        return {"status": "ok", "version": "0.3.0"}
 
     @app.get("/api/status", dependencies=protected)
     async def status():
@@ -155,7 +171,15 @@ def create_app(directory: Path | None = None, provider_factory=LRCLib, windows: 
     async def search(value: SearchRequest):
         track = Track(**value.model_dump())
         try:
-            records = await engine().provider.search(track)
+            search_method = getattr(engine().provider, "search_all", engine().provider.search)
+            records = await search_method(track)
+            current_settings = engine().settings
+            if current_settings.duration_filter:
+                records = [
+                    r
+                    for r in records
+                    if duration_matches(track, r, current_settings.duration_tolerance_seconds)
+                ]
         except Exception:
             raise HTTPException(502, "Lyrics provider unavailable; try later") from None
         app.state.candidates = {r["id"]: r for r in records if "id" in r}
@@ -167,6 +191,7 @@ def create_app(directory: Path | None = None, provider_factory=LRCLib, windows: 
                 "duration": r.get("duration"),
                 "synced": bool(r.get("syncedLyrics")),
                 "score": score(track, r),
+                "provider": r.get("_provider", "LRCLIB"),
             }
             for r in sorted(app.state.candidates.values(), key=lambda r: score(track, r), reverse=True)
         ]

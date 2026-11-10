@@ -69,6 +69,7 @@ def qt_app(server, store: Storage, base: str, smoke_seconds: float = 0) -> int:
     icon = QIcon(pixmap)
     app.setWindowIcon(icon)
     captures = []
+    personal = None
 
     class Dashboard(QMainWindow):
         def closeEvent(self, event):
@@ -85,6 +86,37 @@ def qt_app(server, store: Storage, base: str, smoke_seconds: float = 0) -> int:
     view = QWebEngineView()
     view.setUrl(QUrl(f"{base}/#token={store.token}"))
     window.setCentralWidget(view)
+
+    def show_studio():
+        window.showNormal()
+        window.raise_()
+        window.activateWindow()
+
+    def show_personal():
+        nonlocal personal
+        if personal is None:
+            from desktop.personal import PersonalOverlay
+
+            personal = PersonalOverlay(f"{base}/overlay?personal=1#token={store.overlay_token}", show_studio)
+        personal.show()
+        personal.raise_()
+
+    engine = server.config.app.state.engine
+    engine.desktop_available = True
+
+    def desktop_commands():
+        from queue import Empty
+
+        try:
+            while True:
+                if engine.desktop_requests.get_nowait() == "personal":
+                    show_personal()
+        except Empty:
+            pass
+
+    command_timer = QTimer()
+    command_timer.timeout.connect(desktop_commands)
+    command_timer.start(150)
 
     def capture(chroma=False):
         settings = store.settings()
@@ -107,6 +139,7 @@ def qt_app(server, store: Storage, base: str, smoke_seconds: float = 0) -> int:
     for title, callback in [
         ("Open studio", lambda: (window.showNormal(), window.raise_(), window.activateWindow())),
         ("Transparent capture window", lambda: capture(False)),
+        ("Personal overlay / Оверлей для себя", show_personal),
         ("Chroma capture window", lambda: capture(True)),
         ("Close capture windows", lambda: [w.close() for w in captures]),
         (
@@ -145,6 +178,9 @@ def qt_app(server, store: Storage, base: str, smoke_seconds: float = 0) -> int:
     if smoke_seconds:
         QTimer.singleShot(int(smoke_seconds * 1000), app.quit)
     code = app.exec()
+    engine.desktop_available = False
+    if personal:
+        personal.close()
     tray.hide()
     for overlay in captures:
         overlay.close()

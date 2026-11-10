@@ -14,6 +14,7 @@ class Word(Model):
 
 class Line(Model):
     time: float
+    end: float | None = None
     text: str
     words: list[Word] = Field(default_factory=list)
 
@@ -55,6 +56,15 @@ class BrowserEvent(Model):
 
 class Settings(Model):
     mode: Literal["cinematic", "minimal", "karaoke", "compact"] = "cinematic"
+    auto_karaoke: bool = False
+    backing_vocals: Literal["subtle", "normal", "hide"] = "subtle"
+    show_lyrics_status: bool = True
+    show_intro: bool = True
+    show_music_gaps: bool = True
+    compare_sources: bool = True
+    compare_catalogs: bool = True
+    duration_filter: bool = True
+    duration_tolerance_seconds: float = Field(default=5, ge=1, le=30)
     font_family: str = Field(default="Segoe UI", min_length=1, max_length=100, pattern=r"^[\w ,\-]+$")
     font_size: int = Field(default=54, ge=12, le=160)
     font_weight: int = Field(default=700, ge=100, le=900)
@@ -87,6 +97,8 @@ class Settings(Model):
     fx_glow: bool = True
     fx_waves: bool = True
     fx_particles: bool = True
+    fx_halo: bool = False
+    fx_spark_rays: bool = False
     fx_intensity: float = Field(default=0.7, ge=0, le=1.5)
     fx_sensitivity: float = Field(default=1, ge=0.5, le=3)
     fx_color: str = Field(default="#b4a0ff", pattern=r"^#[0-9a-fA-F]{6}$")
@@ -123,6 +135,8 @@ class Snapshot(Model):
     lyrics_revision: int = 0
     settings: Settings
     status: str = "Waiting for music"
+    source_agreement: int = 0
+    source_note: str = ""
 
 
 EventType = Literal[

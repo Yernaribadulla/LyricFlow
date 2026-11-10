@@ -10,7 +10,7 @@ from typing import Protocol
 
 import httpx
 
-from .lyrics import normalize, parse_lrc, query_track, score
+from .lyrics import duration_matches, normalize, parse_lrc, query_track, score
 from .models import Lyrics, Track
 from .storage import Storage
 
@@ -39,7 +39,9 @@ class LRCLib:
             base_url="https://lrclib.net",
             timeout=12,
             headers={
-                "User-Agent": os.getenv("LYRICFLOW_USER_AGENT", "LyricFlow/0.1.0 (http://127.0.0.1:8765)")
+                "User-Agent": os.getenv(
+                    "LYRICFLOW_USER_AGENT", "LyricFlow/0.3.0 (https://github.com/Yernaribadulla/LyricFlow)"
+                )
             },
         )
         self.lock = asyncio.Lock()
@@ -55,8 +57,8 @@ class LRCLib:
         records = await self._search(params)
         # Catalogues may list only the first credited artist. Keep full credits for ranking.
         raw_artist = (
-            re.split(r"\s+[-–—]\s+", track.title, maxsplit=1)[0]
-            if re.search(r"\s+[-–—]\s+", track.title)
+            re.split(r"\s+[-вЂ“вЂ”]\s+", track.title, maxsplit=1)[0]
+            if re.search(r"\s+[-вЂ“вЂ”]\s+", track.title)
             else track.artist
         )
         first_artist = normalize(re.split(r",|\s+&\s+", raw_artist, maxsplit=1)[0])
@@ -95,7 +97,13 @@ class LRCLib:
 
     async def find(self, track: Track) -> Lyrics:
         records = await self.search(track)
-        ranked = sorted(((score(track, r), r) for r in records), key=lambda pair: pair[0], reverse=True)
+        settings = self.storage.settings()
+        if settings.duration_filter:
+            records = [r for r in records if duration_matches(track, r, settings.duration_tolerance_seconds)]
+        tolerance = settings.duration_tolerance_seconds if settings.duration_filter else None
+        ranked = sorted(
+            ((score(track, r, tolerance), r) for r in records), key=lambda pair: pair[0], reverse=True
+        )
         if not ranked or ranked[0][0] < 0.84:
             return Lyrics()
         # Do not guess between different artist/title identities with close scores.
@@ -118,7 +126,13 @@ class LRCLib:
             ):
                 best = record
                 break
-        return self.decode(best)
+        result = self.decode(best)
+        result.metadata.update(
+            {"candidates_compared": str(len(ranked)), "match_score": f"{ranked[0][0]:.3f}"}
+        )
+        if track.duration and best.get("duration"):
+            result.metadata["duration_delta"] = f"{abs(track.duration - float(best['duration'])):.1f}"
+        return result
 
     @staticmethod
     def decode(record: dict) -> Lyrics:
@@ -130,7 +144,7 @@ class LRCLib:
             result = Lyrics(mode="plain", plain=record["plainLyrics"])
         else:
             result = Lyrics()
-        result.provider, result.record_id = "LRCLIB", record.get("id")
+        result.provider, result.record_id = record.get("_provider", "LRCLIB"), record.get("id")
         return result
 
     async def close(self) -> None:

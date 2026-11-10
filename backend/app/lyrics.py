@@ -1,5 +1,6 @@
 """LRC parsing, Unicode title normalization and conservative candidate matching."""
 
+import math
 import re
 import unicodedata
 from difflib import SequenceMatcher
@@ -53,10 +54,13 @@ def parse_lrc(text: str) -> Lyrics:
             words = []
         clean = WORD_TAG.sub("", content).strip()
         base = seconds(prefix[0].groups())
+        # Enhanced LRC may terminate a line with an empty final word timestamp.
+        finish = seconds(tags[-1].groups()) if tags and not content[tags[-1].end() :].strip() else None
         for stamp in prefix:
             start = seconds(stamp.groups())
             shifted = [Word(time=w.time + start - base, text=w.text) for w in words]
-            lines.append(Line(time=start, text=clean, words=shifted))
+            end_time = finish + start - base if finish is not None and finish >= base else None
+            lines.append(Line(time=start, end=end_time, text=clean, words=shifted))
     try:
         # LRC positive offset advances display, so subtract from timestamps.
         offset = max(-3600000, min(3600000, int(metadata.get("offset", "0")))) / 1000
@@ -64,6 +68,8 @@ def parse_lrc(text: str) -> Lyrics:
         offset = 0
     for line in lines:
         line.time -= offset
+        if line.end is not None:
+            line.end -= offset
         for word in line.words:
             word.time -= offset
     lines.sort(key=lambda line: line.time)
@@ -73,6 +79,9 @@ def parse_lrc(text: str) -> Lyrics:
         if merged and merged[-1].time == line.time:
             merged[-1].text += "\n" + line.text
             merged[-1].words = []
+            merged[-1].end = (
+                max(merged[-1].end, line.end) if merged[-1].end is not None and line.end is not None else None
+            )
         else:
             merged.append(line)
     return Lyrics(
@@ -101,7 +110,7 @@ def similarity(a: str, b: str) -> float:
     return SequenceMatcher(None, normalize(a), normalize(b)).ratio() if a and b else 0
 
 
-def score(track: Track, record: dict) -> float:
+def score(track: Track, record: dict, duration_tolerance: float | None = None) -> float:
     query = query_track(track)
     title = record.get("trackName", "")
     artist = record.get("artistName", "")
@@ -115,15 +124,31 @@ def score(track: Track, record: dict) -> float:
 
     if versions(query.title) != versions(title):
         return 0
-    duration = float(record.get("duration") or 0)
+    try:
+        duration = float(record.get("duration") or 0)
+    except (ValueError, TypeError):
+        return 0
+    if not math.isfinite(duration) or duration < 0:
+        return 0
     if track.duration and duration:
         delta = abs(track.duration - duration)
-        if delta > max(8, track.duration * 0.04):
+        tolerance = duration_tolerance if duration_tolerance is not None else max(8, track.duration * 0.04)
+        if delta > tolerance:
             return 0
-        duration_score = max(0, 1 - delta / max(8, track.duration * 0.04))
+        duration_score = max(0, 1 - delta / tolerance)
     else:
         duration_score = 0.5
     if not query.artist:
         # Title-only detection cannot establish identity; leave choice to user.
         return 0
     return 0.6 * title_score + 0.3 * artist_score + 0.1 * duration_score
+
+
+def duration_matches(track: Track, record: dict, tolerance: float) -> bool:
+    if not track.duration:
+        return True
+    try:
+        value = float(record.get("duration") or 0)
+    except (TypeError, ValueError):
+        return False
+    return math.isfinite(value) and value > 0 and abs(value - track.duration) <= tolerance

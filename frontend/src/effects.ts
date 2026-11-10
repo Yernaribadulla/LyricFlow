@@ -84,6 +84,20 @@ export class BeatEffects {
     const ctx = this.context; ctx.clearRect(0,0,this.width,this.height);
     ctx.strokeStyle = settings.fx_color; ctx.fillStyle = settings.fx_color;
     const span = Math.min(settings.max_width*.55, this.width*.42);
+    if (settings.fx_halo && force > 0) {
+      const radius=Math.max(60,Math.min(span,240))*(1+this.impulse*.2);
+      const halo=ctx.createRadialGradient(x,y,0,x,y,radius);
+      halo.addColorStop(0,settings.fx_color+'55');halo.addColorStop(1,settings.fx_color+'00');
+      ctx.globalAlpha=(.15+this.impulse*.6)*force;ctx.fillStyle=halo;
+      ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fill();ctx.fillStyle=settings.fx_color;
+    }
+    if (settings.fx_spark_rays && this.impulse > .01) {
+      ctx.globalAlpha=Math.min(1,this.impulse*.5*force);ctx.lineWidth=1.5;
+      const radius=Math.max(40,settings.font_size*.9), length=this.impulse*70*force;
+      for(let i=0;i<12;i++) {const angle=i*Math.PI/6;
+        ctx.beginPath();ctx.moveTo(x+Math.cos(angle)*radius,y+Math.sin(angle)*radius);
+        ctx.lineTo(x+Math.cos(angle)*(radius+length),y+Math.sin(angle)*(radius+length));ctx.stroke();}
+    }
     if (settings.fx_waves) {
       for (let layer=0;layer<2;layer++) {
         ctx.beginPath(); ctx.lineWidth = 1.2+layer*.5; ctx.globalAlpha = (.12+energy*.28)*force;

@@ -2,9 +2,11 @@ import asyncio
 import logging
 import time
 from dataclasses import dataclass, field
+from queue import Queue
 
 from .models import BrowserEvent, Lyrics, Settings, Snapshot, StateEvent
 from .providers import LRCLib
+from .source_check import corroborate
 from .storage import Storage
 from .synchronization import PlaybackClock
 
@@ -33,9 +35,14 @@ class Engine:
         self.lookup: asyncio.Task | None = None
         self.generation = 0
         self.windows_status = "Not started"
+        self.desktop_available = False
+        self.desktop_requests = Queue(maxsize=4)
 
     def snapshot(self) -> Snapshot:
         source = self.sources.get(self.active)
+        agreement, note = 0, ""
+        if source and self.settings.compare_sources:
+            _, agreement, note = corroborate(source, self.sources.values())
         return Snapshot(
             track=source.event.track if source else None,
             track_identity=source.event.track.identity() if source else "",
@@ -47,6 +54,8 @@ class Engine:
             lyrics_revision=self.lyrics_revision,
             settings=self.settings,
             status=self.status,
+            source_agreement=agreement,
+            source_note=note,
         )
 
     def message(self, event="state") -> dict:
@@ -79,7 +88,10 @@ class Engine:
         previous = self.active
         self.active = self.choose()
         source = self.sources.get(self.active)
-        key = f"{self.active}:{source.event.track.identity()}" if source else ""
+        track = source.event.track if source else None
+        if source and self.settings.compare_sources:
+            track, _, _ = corroborate(source, self.sources.values())
+        key = f"{self.active}:{track.identity()}:{round(track.duration / 2)}" if track else ""
         if key != self.track_key:
             self.track_key = key
             self.generation += 1
@@ -89,7 +101,7 @@ class Engine:
             self.lyrics_revision += 1
             self.status = "Searching lyrics" if source and source.event.track.title else "Unknown Track"
             if source and source.event.track.title:
-                self.lookup = asyncio.create_task(self.load_lyrics(source.event.track, self.generation))
+                self.lookup = asyncio.create_task(self.load_lyrics(track, self.generation))
             event = "track_changed"
         elif previous != self.active:
             event = "source_changed"
@@ -150,8 +162,19 @@ class Engine:
         self.refresh(event_name)
 
     def update_settings(self, settings: Settings) -> None:
+        lookup_changed = any(
+            getattr(self.settings, key) != getattr(settings, key)
+            for key in (
+                "compare_sources",
+                "compare_catalogs",
+                "duration_filter",
+                "duration_tolerance_seconds",
+            )
+        )
         self.store.save_settings(settings)
         self.settings = settings
+        if lookup_changed:
+            self.track_key = ""
         self.refresh("settings_changed")
 
     def source_list(self) -> list[dict]:

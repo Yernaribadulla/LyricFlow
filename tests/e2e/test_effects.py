@@ -13,7 +13,9 @@ pytestmark = pytest.mark.skipif(os.getenv("LYRICFLOW_E2E") != "1", reason="Opt-i
 def test_effects_follow_audio_and_stop_when_stale_or_paused(backend):  # noqa: F811
     client = backend["client"]
     settings = client.get("/api/settings").json()
-    client.post("/api/settings", json={**settings, "fx_enabled": True}).raise_for_status()
+    client.post(
+        "/api/settings", json={**settings, "fx_enabled": True, "fx_halo": True, "fx_spark_rays": True}
+    ).raise_for_status()
     with connect(BASE.replace("http:", "ws:") + "/ws/browser") as bridge, sync_playwright() as p:
         bridge.send(json.dumps({"type": "auth", "token": backend["token"]}))
         bridge.recv()
