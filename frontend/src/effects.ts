@@ -20,6 +20,8 @@ export class BeatEffects {
   private width = 0; private height = 0;
   private active = false;
   private baseShadow = '';
+  private edgeX!: CanvasGradient;
+  private edgeY!: CanvasGradient;
 
   constructor(root: HTMLElement, private stage: HTMLElement) {
     this.canvas.className = 'beat-canvas';
@@ -33,6 +35,14 @@ export class BeatEffects {
       this.canvas.width = Math.round(this.width * density);
       this.canvas.height = Math.round(this.height * density);
       this.context.setTransform(density,0,0,density,0,0);
+      const edgeFade = (length: number, vertical: boolean) => {
+        const gradient = this.context.createLinearGradient(0,0,vertical ? 0 : length,vertical ? length : 0);
+        const margin = Math.min(64,length*.25) / length;
+        const clearEdge = Math.min(2,length*.02) / length;
+        for (const [position,color] of [[0,'#fff0'],[clearEdge,'#fff0'],[margin,'#fff'],[1-margin,'#fff'],[1-clearEdge,'#fff0'],[1,'#fff0']] as const) gradient.addColorStop(position,color);
+        return gradient;
+      };
+      this.edgeX=edgeFade(this.width,false);this.edgeY=edgeFade(this.height,true);
     };
     addEventListener('resize', resize); resize();
   }
@@ -91,9 +101,12 @@ export class BeatEffects {
     ctx.strokeStyle = settings.fx_color; ctx.fillStyle = settings.fx_color;
     const span = Math.min(settings.max_width*.55, this.width*.42);
     if (settings.fx_halo && force > 0) {
-      const radius=Math.max(60,Math.min(span,240))*(1+pulse*.2);
+      // Fit the halo inside short personal windows instead of cropping a large circle into a rectangle.
+      const room=Math.max(1,Math.min(x,this.width-x,y,this.height-y)-4);
+      const radius=Math.min(room,Math.max(60,Math.min(span,240))*(1+pulse*.2));
       const halo=ctx.createRadialGradient(x,y,0,x,y,radius);
-      halo.addColorStop(0,settings.fx_color+'55');halo.addColorStop(1,settings.fx_color+'00');
+      halo.addColorStop(0,settings.fx_color+'55');halo.addColorStop(.45,settings.fx_color+'18');
+      halo.addColorStop(.8,settings.fx_color+'04');halo.addColorStop(1,settings.fx_color+'00');
       ctx.globalAlpha=(.15+pulse*.6)*force;ctx.fillStyle=halo;
       ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fill();ctx.fillStyle=settings.fx_color;
     }
@@ -129,6 +142,10 @@ export class BeatEffects {
         ctx.beginPath();ctx.arc(p.x,p.y,p.radius,0,Math.PI*2);ctx.fill();
       }
     } else this.particles.length=0;
-    ctx.globalAlpha=1;this.canvas.dataset.particles=String(this.particles.length);
+    // Particles, waves and rays fade before reaching the physical window boundary.
+    ctx.globalAlpha=1;ctx.save();ctx.globalCompositeOperation='destination-in';
+    ctx.fillStyle=this.edgeX;ctx.fillRect(0,0,this.width,this.height);
+    ctx.fillStyle=this.edgeY;ctx.fillRect(0,0,this.width,this.height);ctx.restore();
+    this.canvas.dataset.particles=String(this.particles.length);
   }
 }
