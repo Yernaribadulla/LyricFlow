@@ -10,7 +10,7 @@ export function mountOverlay(root: HTMLElement, token: string) {
   if (personal) document.body.classList.add('personal-overlay');
   const idle = document.createElement('aside'); idle.className='personal-idle';
   const idleTitle = document.createElement('strong'), idleHint = document.createElement('small');
-  idleHint.textContent='Меню — у верхнего левого края окна: переместить, изменить размер или закрыть.';
+  idleHint.textContent='Кнопки под текстом появятся при наведении. Потяните «Размер», чтобы увеличить или уменьшить окно и текст.';
   idle.append(idleTitle,idleHint); if (personal) root.append(idle);
   if (new URLSearchParams(location.search).get('chroma') === '1') document.body.classList.add('chroma');
   const stage = document.createElement('div'); stage.className = 'lyric-stage'; root.append(stage);
@@ -25,10 +25,12 @@ export function mountOverlay(root: HTMLElement, token: string) {
   let connected = false, lastEvent = 0, wordIndex = -1, lastSettings = '', wordTimes: number[] = [];
   const clock = new SyncClock(), reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let mode: Settings['mode'] = 'cinematic', sceneKey = '';
+  const personalScale = () => Math.max(.5, Math.min(2.5, innerWidth / 960));
+  const personalFont = (s: Settings) => Math.min(36, s.font_size) * personalScale();
   function applySettings(s: Settings) {
     const key = JSON.stringify(s); if (key === lastSettings) return; lastSettings = key;
     stage.style.fontFamily = s.font_family;
-    stage.style.fontSize = `${s.mode === 'compact' || personal ? Math.min(36, s.font_size) : s.font_size}px`;
+    stage.style.fontSize = `${personal ? personalFont(s) : s.mode === 'compact' ? Math.min(36, s.font_size) : s.font_size}px`;
     stage.style.fontWeight = String(s.font_weight);
     stage.style.width = `min(${s.max_width}px, 92vw)`;
     stage.style.left = `${personal ? 50 : s.position_x}%`; stage.style.top = `${personal ? 60 : s.position_y}%`;
@@ -39,6 +41,7 @@ export function mountOverlay(root: HTMLElement, token: string) {
     stage.dataset.mode = s.mode; index = -99;
     stage.dataset.backing = s.backing_vocals;
   }
+  if (personal) addEventListener('resize', () => {if (settings) stage.style.fontSize=`${personalFont(settings)}px`;});
   connect('overlay', token, (event, latency) => {
     state = event.state; settings = state.settings; connected = true; lastEvent = performance.now();
     const snap = ['state', 'track_changed', 'source_changed', 'playback_seeked'].includes(event.type);
@@ -96,7 +99,7 @@ export function mountOverlay(root: HTMLElement, token: string) {
     const hidden = !connected || stale || (settings.hide_on_pause && !state.playing) ||
       scene.kind === 'empty';
     const opacity = hidden ? '0' : '1'; if (stage.style.opacity !== opacity) stage.style.opacity = opacity;
-    effects.render(personal ? {...settings,position_x:50,position_y:60,font_size:Math.min(36,settings.font_size),fx_intensity:settings.fx_intensity*.65} : settings, !hidden && state.playing, reduced.matches);
+    effects.render(personal ? {...settings,position_x:50,position_y:60,font_size:personalFont(settings),fx_intensity:settings.fx_intensity*.65} : settings, !hidden && state.playing, reduced.matches);
     if (next !== index) {
       const prior = index; index = next; wordIndex = -1;
       wordTimes = lines[index]?.words.map(word => word.time) || [];

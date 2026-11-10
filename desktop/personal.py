@@ -28,6 +28,7 @@ class PersonalOverlay(QWidget):
         self.view.setStyleSheet("background:transparent")
         self.view.page().setBackgroundColor(QColor(0, 0, 0, 0))
         self.view.setUrl(QUrl(url))
+        self.layout_pending = False
         self.controls = QFrame(self)
         self.controls.setStyleSheet(
             "QFrame {background:#201d2d;border-radius:10px;} QPushButton {color:#eee;background:#383148;border:0;border-radius:6px;padding:8px;}"
@@ -45,11 +46,11 @@ class PersonalOverlay(QWidget):
         row.addWidget(self.size_grip)
         # Stable geometry even while hidden, so approaching it reveals the menu again.
         self.controls.resize(410, 52)
-        self.controls.move(12, 8)
+        self.position_controls(self.height() - 64)
         self.controls_visible = True
         self.menu_opacity = QGraphicsOpacityEffect(self.controls)
         self.controls.setGraphicsEffect(self.menu_opacity)
-        self.menu_opacity.setOpacity(1)
+        self.menu_opacity.setOpacity(0.2)
         self.menu_animation = QPropertyAnimation(self.menu_opacity, b"opacity", self)
         self.menu_animation.setDuration(280)
         self.menu_animation.setEasingCurve(QEasingCurve.Type.InOutCubic)
@@ -57,18 +58,51 @@ class PersonalOverlay(QWidget):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.update_proximity)
         self.timer.start(120)
+        self.layout_timer = QTimer(self)
+        self.layout_timer.timeout.connect(self.follow_lyrics)
+        self.layout_timer.start(250)
 
     def resizeEvent(self, event):
-        self.view.setGeometry(self.rect())
+        # Reserve room below the web content for the native controls.
+        self.view.setGeometry(0, 0, self.width(), max(1, self.height() - 76))
+        self.position_controls(self.height() - 64)
         self.controls.raise_()
         super().resizeEvent(event)
+
+    def position_controls(self, top):
+        top = max(8, min(round(top), self.height() - self.controls.height() - 8))
+        self.controls.move((self.width() - self.controls.width()) // 2, top)
+
+    def follow_lyrics(self):
+        if not self.isVisible() or self.layout_pending or self.size_grip.resizing:
+            return
+        self.layout_pending = True
+
+        def position(bottom):
+            self.layout_pending = False
+            if isinstance(bottom, (int, float)):
+                self.position_controls(bottom + 14)
+
+        # Use layout dimensions, excluding beat transforms, to keep buttons steady.
+        self.view.page().runJavaScript(
+            "(() => {const idle=document.querySelector('.personal-idle.visible');"
+            "if(idle) return idle.offsetTop+idle.offsetHeight;"
+            "const stage=document.querySelector('.lyric-stage');"
+            "return stage ? stage.offsetTop+stage.offsetHeight/2 : null;})()",
+            position,
+        )
 
     def update_proximity(self):
         if not self.isVisible():
             return
         position = self.mapFromGlobal(QCursor.pos())
         near = self.controls.geometry().adjusted(-35, -35, 35, 35).contains(position)
-        if self.controls.underMouse() or self.controls.hasFocus() or self.size_grip.underMouse():
+        if (
+            self.controls.underMouse()
+            or self.controls.hasFocus()
+            or self.size_grip.underMouse()
+            or self.size_grip.resizing
+        ):
             near = True
         if near == self.controls_visible:
             return
@@ -78,7 +112,7 @@ class PersonalOverlay(QWidget):
             self.set_click_through(False)
             self.controls.show()
         self.menu_animation.setStartValue(self.menu_opacity.opacity())
-        self.menu_animation.setEndValue(1.0 if near else 0.0)
+        self.menu_animation.setEndValue(0.2 if near else 0.0)
         self.menu_animation.start()
 
     def finish_menu_animation(self):
@@ -101,7 +135,30 @@ class PersonalOverlay(QWidget):
 
 
 class ResizeButton(QPushButton):
+    def __init__(self, *args):
+        super().__init__(*args)
+        self.resizing = False
+        self.setCursor(Qt.CursorShape.SizeFDiagCursor)
+        self.setToolTip("Потяните: изменить размер окна и текста")
+
     def mousePressEvent(self, event):
-        if event.button() == Qt.MouseButton.LeftButton and self.window().windowHandle():
-            self.window().windowHandle().startSystemResize(Qt.Edge.RightEdge | Qt.Edge.BottomEdge)
         super().mousePressEvent(event)
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.resizing = True
+            self.start_position = event.globalPosition().toPoint()
+            self.start_size = self.window().size()
+
+    def mouseMoveEvent(self, event):
+        if self.resizing:
+            delta = event.globalPosition().toPoint() - self.start_position
+            self.window().resize(
+                max(self.window().minimumWidth(), self.start_size.width() + delta.x()),
+                max(self.window().minimumHeight(), self.start_size.height() + delta.y()),
+            )
+            event.accept()
+        else:
+            super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        self.resizing = False
+        super().mouseReleaseEvent(event)

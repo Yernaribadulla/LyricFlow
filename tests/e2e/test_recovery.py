@@ -85,6 +85,9 @@ def test_personal_overlay_remains_findable_without_playback(backend):  # noqa: F
                 "el=>el.getAnimations().map(a=>a.effect.getTiming().duration)"
             )
             assert durations and all(duration >= 550 for duration in durations)
+            font_size = page.locator(".lyric-stage").evaluate("el=>parseFloat(getComputedStyle(el).fontSize)")
+            page.set_viewport_size({"width": 1440, "height": 480})
+            expect(page.locator(".lyric-stage")).to_have_css("font-size", f"{font_size * 1.5:g}px")
             page.route_web_socket("**/ws/overlay", lambda ws: ws.close())
             page.reload()
             expect(page.locator(".personal-idle")).to_contain_text("подключение к серверу")

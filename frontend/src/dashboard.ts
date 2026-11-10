@@ -49,7 +49,7 @@ export function mountDashboard(root: HTMLElement, token: string) {
     const health = await checkServer();
     if (health.version !== uiVersion) return;
     if (!health.desktop_available) {toast('Для личного оверлея завершите сервер и запустите Start-LyricFlow.cmd без --headless.',true);return;}
-    await api('desktop/personal',{});toast('Личное окно открыто. Меню находится у верхнего левого края окна.');
+    await api('desktop/personal',{});toast('Личное окно открыто. Кнопки под текстом появятся при наведении.');
   } catch(error) {toast((error as Error).message,true);}};
   previewActions.innerHTML = '<button type="button" class="primary" id="preview-action" hidden>Открыть текст</button><button type="button" id="preview-import" hidden>Импорт LRC</button>';
   el('preview-empty').append(previewActions);
