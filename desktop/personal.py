@@ -39,13 +39,18 @@ class PersonalOverlay(QWidget):
         super().__init__()
         self.setWindowTitle("LyricFlow — Personal overlay")
         self.setWindowFlags(
-            Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.Tool
+            Qt.WindowType.FramelessWindowHint
+            | Qt.WindowType.WindowStaysOnTopHint
+            | Qt.WindowType.Tool
+            | Qt.WindowType.WindowTransparentForInput
         )
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
         self.resize(960, 360)
         self.setMinimumSize(480, 220)
         self.view = QWebEngineView(self)
+        self.view.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+        self.view.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.view.setStyleSheet("background:transparent")
         self.view.page().setBackgroundColor(QColor(0, 0, 0, 0))
         self.view.setUrl(QUrl(url))
@@ -78,7 +83,7 @@ class PersonalOverlay(QWidget):
         self.menu_animation.finished.connect(self.finish_menu_animation)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.update_proximity)
-        self.timer.start(120)
+        self.timer.start(16)
         self.layout_timer = QTimer(self)
         self.layout_timer.timeout.connect(self.follow_lyrics)
         self.layout_timer.start(250)
@@ -121,21 +126,20 @@ class PersonalOverlay(QWidget):
         if not self.isVisible():
             return
         position = self.mapFromGlobal(QCursor.pos())
-        near = self.controls.geometry().adjusted(-35, -35, 35, 35).contains(position)
-        if (
-            self.controls.underMouse()
-            or self.controls.hasFocus()
-            or self.size_grip.underMouse()
-            or self.size_grip.resizing
-            or self.move_grip.dragging
-        ):
-            near = True
+        dragging = self.size_grip.resizing or self.move_grip.dragging
+        near = dragging or self.controls.geometry().adjusted(-35, -35, 35, 35).contains(position)
+        point_in_controls = position - self.controls.pos()
+        over_button = any(
+            button.geometry().contains(point_in_controls)
+            for button in self.controls.findChildren(QPushButton)
+        )
+        # Revealing the menu must not make the lyrics or the space around them intercept clicks.
+        self.set_click_through(not (over_button or dragging))
         if near == self.controls_visible:
             return
         self.controls_visible = near
         self.menu_animation.stop()
         if near:
-            self.set_click_through(False)
             self.controls.show()
         self.menu_animation.setStartValue(self.menu_opacity.opacity())
         self.menu_animation.setEndValue(0.2 if near else 0.0)
@@ -144,9 +148,10 @@ class PersonalOverlay(QWidget):
     def finish_menu_animation(self):
         if not self.controls_visible:
             self.controls.hide()
-            self.set_click_through(True)
 
     def set_click_through(self, enabled):
+        if bool(self.windowFlags() & Qt.WindowType.WindowTransparentForInput) == enabled:
+            return
         # Changing the native flag recreates the window. Never reopen a closed overlay.
         visible = self.isVisible()
         geometry = self.geometry()
