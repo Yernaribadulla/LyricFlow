@@ -7,10 +7,31 @@ from PySide6.QtWidgets import QFrame, QGraphicsOpacityEffect, QHBoxLayout, QPush
 
 
 class DragButton(QPushButton):
+    def __init__(self, *args):
+        super().__init__(*args)
+        self.dragging = False
+        self.setCursor(Qt.CursorShape.SizeAllCursor)
+        self.setToolTip("Потяните: переместить текст, в том числе к краю экрана")
+
     def mousePressEvent(self, event):
-        if event.button() == Qt.MouseButton.LeftButton and self.window().windowHandle():
-            self.window().windowHandle().startSystemMove()
         super().mousePressEvent(event)
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.dragging = True
+            self.start_position = event.globalPosition().toPoint()
+            self.start_window_position = self.window().pos()
+
+    def mouseMoveEvent(self, event):
+        if self.dragging:
+            # The transparent margin may leave the screen; only the visible lyrics need to fit.
+            delta = event.globalPosition().toPoint() - self.start_position
+            self.window().move(self.start_window_position + delta)
+            event.accept()
+        else:
+            super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        self.dragging = False
+        super().mouseReleaseEvent(event)
 
 
 class PersonalOverlay(QWidget):
@@ -34,12 +55,12 @@ class PersonalOverlay(QWidget):
             "QFrame {background:#201d2d;border-radius:10px;} QPushButton {color:#eee;background:#383148;border:0;border-radius:6px;padding:8px;}"
         )
         row = QHBoxLayout(self.controls)
-        grip = DragButton("⠿ Переместить")
+        self.move_grip = DragButton("⠿ Переместить")
         studio = QPushButton("Студия")
         studio.clicked.connect(open_studio)
         close = QPushButton("× Закрыть")
         close.clicked.connect(self.hide)
-        row.addWidget(grip)
+        row.addWidget(self.move_grip)
         row.addWidget(studio)
         row.addWidget(close)
         self.size_grip = ResizeButton("↘ Размер", self.controls)
@@ -74,13 +95,17 @@ class PersonalOverlay(QWidget):
         self.controls.move((self.width() - self.controls.width()) // 2, top)
 
     def follow_lyrics(self):
-        if not self.isVisible() or self.layout_pending or self.size_grip.resizing:
+        if not self.isVisible() or self.layout_pending or self.size_grip.resizing or self.move_grip.dragging:
             return
         self.layout_pending = True
 
         def position(bottom):
             self.layout_pending = False
-            if isinstance(bottom, (int, float)):
+            if (
+                isinstance(bottom, (int, float))
+                and not self.move_grip.dragging
+                and not self.size_grip.resizing
+            ):
                 self.position_controls(bottom + 14)
 
         # Use layout dimensions, excluding beat transforms, to keep buttons steady.
@@ -102,6 +127,7 @@ class PersonalOverlay(QWidget):
             or self.controls.hasFocus()
             or self.size_grip.underMouse()
             or self.size_grip.resizing
+            or self.move_grip.dragging
         ):
             near = True
         if near == self.controls_visible:
@@ -128,6 +154,8 @@ class PersonalOverlay(QWidget):
         self.setGeometry(geometry)
         if visible:
             self.show()
+            # Showing a recreated native window may move it back onto the screen.
+            self.setGeometry(geometry)
 
     def showEvent(self, event):
         self.controls.raise_()
