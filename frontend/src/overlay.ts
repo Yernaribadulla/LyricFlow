@@ -109,9 +109,10 @@ export function mountOverlay(root: HTMLElement, token: string) {
         if (!reduced.matches && settings.animation_ms && connected) {
           const direction = index < prior ? -1 : 1;
           const motion = settings.intensity * (personal ? .3 : 1);
+          // Keep each slot visible when replacing its text; opacity resets cause a blink on every line.
           element.animate([
-            {transform: `translateY(${direction * 28 * motion}px) scale(${i === 1 && !personal ? 1 - .05 * motion : 1})`, opacity: 0},
-            {transform: 'translateY(0) scale(1)', opacity: i === 1 ? 1 : .45}
+            {transform: `translateY(${direction * 28 * motion}px) scale(${i === 1 && !personal ? 1 - .05 * motion : 1})`},
+            {transform: 'translateY(0) scale(1)'}
           ], {duration: personal ? Math.max(550,settings.animation_ms) : settings.animation_ms, easing: 'cubic-bezier(.22,.61,.36,1)'});
         }
       });
