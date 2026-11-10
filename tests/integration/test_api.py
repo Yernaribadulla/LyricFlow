@@ -10,7 +10,15 @@ def test_reads_require_token(client, path):
 
 
 def test_health_and_host_guard(client):
-    assert client.get("/api/health").json()["status"] == "ok"
+    from backend.app.version import VERSION
+
+    assert client.get("/api/health").json() == {
+        "status": "ok",
+        "version": VERSION,
+        "desktop_available": False,
+    }
+    client.app.state.engine.desktop_available = True
+    assert client.get("/api/health").json()["desktop_available"] is True
     assert client.get("/api/health", headers={"Host": "evil.example"}).status_code == 400
 
 

@@ -12,6 +12,8 @@ export class BeatEffects {
   private seenBeat: number|null = null;
   private pendingBeat = false;
   private impulse = 0;
+  private smoothImpulse = 0;
+  private smoothEnergy = 0;
   private lastTime = 0;
   private particles: Particle[] = [];
   private rings: Ring[] = [];
@@ -53,17 +55,19 @@ export class BeatEffects {
         this.context.clearRect(0,0,this.width,this.height);
         this.stage.style.transform = 'translate(-50%,-50%)'; this.stage.style.textShadow = this.baseShadow;
       }
-      this.active = false; this.impulse = 0; this.pendingBeat = false;
+      this.active = false; this.impulse = 0; this.smoothImpulse = 0; this.smoothEnergy = 0; this.pendingBeat = false;
       this.particles.length = 0; this.rings.length = 0;
       this.canvas.dataset.active = 'false'; this.canvas.dataset.particles = '0';
       return;
     }
     this.active = true; this.canvas.dataset.active = 'true';
     const force = settings.fx_intensity;
-    const energy = Math.min(1, (this.audio!.bass * .8 + this.audio!.level * .2));
+    const rawEnergy = Math.min(1, (this.audio!.bass * .8 + this.audio!.level * .2));
+    this.smoothEnergy += (rawEnergy - this.smoothEnergy) * (1 - Math.exp(-dt * 10));
+    const energy = this.smoothEnergy;
     const x = this.width * settings.position_x / 100, y = this.height * settings.position_y / 100;
     if (this.pendingBeat) {
-      this.pendingBeat = false; this.impulse = Math.max(.35, energy);
+      this.pendingBeat = false; this.impulse = Math.max(this.impulse, .35, rawEnergy);
       if (settings.fx_waves) this.rings.push({age:0, energy:Math.max(.3,energy)});
       if (settings.fx_particles) {
         const count = Math.round(7 + 12 * energy * force);
@@ -77,23 +81,25 @@ export class BeatEffects {
     }
     this.particles = this.particles.slice(-90); this.rings = this.rings.slice(-5);
     this.impulse *= Math.exp(-dt*7);
-    const scale = settings.fx_pulse ? 1 + this.impulse * .055 * force : 1;
+    this.smoothImpulse += (this.impulse - this.smoothImpulse) * (1 - Math.exp(-dt * 16));
+    const pulse = this.smoothImpulse;
+    const scale = settings.fx_pulse ? 1 + pulse * .045 * force : 1;
     this.stage.style.transform = `translate(-50%,-50%) scale(${scale.toFixed(4)})`;
     this.stage.style.textShadow = settings.fx_glow
-      ? `${this.baseShadow}, 0 0 ${(8+this.impulse*38)*force}px ${settings.fx_color}` : this.baseShadow;
+      ? `${this.baseShadow}, 0 0 ${(8+pulse*38)*force}px ${settings.fx_color}` : this.baseShadow;
     const ctx = this.context; ctx.clearRect(0,0,this.width,this.height);
     ctx.strokeStyle = settings.fx_color; ctx.fillStyle = settings.fx_color;
     const span = Math.min(settings.max_width*.55, this.width*.42);
     if (settings.fx_halo && force > 0) {
-      const radius=Math.max(60,Math.min(span,240))*(1+this.impulse*.2);
+      const radius=Math.max(60,Math.min(span,240))*(1+pulse*.2);
       const halo=ctx.createRadialGradient(x,y,0,x,y,radius);
       halo.addColorStop(0,settings.fx_color+'55');halo.addColorStop(1,settings.fx_color+'00');
-      ctx.globalAlpha=(.15+this.impulse*.6)*force;ctx.fillStyle=halo;
+      ctx.globalAlpha=(.15+pulse*.6)*force;ctx.fillStyle=halo;
       ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fill();ctx.fillStyle=settings.fx_color;
     }
-    if (settings.fx_spark_rays && this.impulse > .01) {
-      ctx.globalAlpha=Math.min(1,this.impulse*.5*force);ctx.lineWidth=1.5;
-      const radius=Math.max(40,settings.font_size*.9), length=this.impulse*70*force;
+    if (settings.fx_spark_rays && pulse > .01) {
+      ctx.globalAlpha=Math.min(1,pulse*.5*force);ctx.lineWidth=1.5;
+      const radius=Math.max(40,settings.font_size*.9), length=pulse*70*force;
       for(let i=0;i<12;i++) {const angle=i*Math.PI/6;
         ctx.beginPath();ctx.moveTo(x+Math.cos(angle)*radius,y+Math.sin(angle)*radius);
         ctx.lineTo(x+Math.cos(angle)*(radius+length),y+Math.sin(angle)*(radius+length));ctx.stroke();}

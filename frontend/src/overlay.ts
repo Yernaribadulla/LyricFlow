@@ -7,6 +7,11 @@ import type {Line, Settings, State} from './types';
 export function mountOverlay(root: HTMLElement, token: string) {
   document.body.className = 'overlay-page';
   const personal = new URLSearchParams(location.search).get('personal') === '1';
+  if (personal) document.body.classList.add('personal-overlay');
+  const idle = document.createElement('aside'); idle.className='personal-idle';
+  const idleTitle = document.createElement('strong'), idleHint = document.createElement('small');
+  idleHint.textContent='Меню — у верхнего левого края окна: переместить, изменить размер или закрыть.';
+  idle.append(idleTitle,idleHint); if (personal) root.append(idle);
   if (new URLSearchParams(location.search).get('chroma') === '1') document.body.classList.add('chroma');
   const stage = document.createElement('div'); stage.className = 'lyric-stage'; root.append(stage);
   const notice = document.createElement('div'); notice.className = 'overlay-notice'; notice.hidden = true; stage.append(notice);
@@ -65,6 +70,15 @@ export function mountOverlay(root: HTMLElement, token: string) {
   }
   function frame() {
     requestAnimationFrame(frame);
+    const stale = !!state?.playing && performance.now() - lastEvent > 12000;
+    if (personal) {
+      const title = !connected ? 'LyricFlow · подключение к серверу…'
+        : !state?.source_id ? 'LyricFlow · ожидание музыки'
+        : stale ? 'LyricFlow · ждём данные музыкальной вкладки'
+        : !state.playing ? 'LyricFlow · на паузе'
+        : state.track?.duration && clock.value() >= state.track.duration ? 'LyricFlow · песня завершилась' : '';
+      idleTitle.textContent=title; idle.classList.toggle('visible',!!title);
+    }
     if (!state || !settings) return;
     const position = clock.value() + (settings.offset_ms + settings.latency_ms) / 1000;
     const next = activeLine(times, position);
@@ -79,11 +93,10 @@ export function mountOverlay(root: HTMLElement, token: string) {
       notice.setAttribute('aria-label',scene.text==='♫'?'Музыкальный проигрыш':scene.text);
       notice.classList.toggle('music-symbol',scene.text==='♫');
     }
-    const stale = state.playing && performance.now() - lastEvent > 12000;
     const hidden = !connected || stale || (settings.hide_on_pause && !state.playing) ||
       scene.kind === 'empty';
     const opacity = hidden ? '0' : '1'; if (stage.style.opacity !== opacity) stage.style.opacity = opacity;
-    effects.render(personal ? {...settings,position_x:50,position_y:60,font_size:Math.min(36,settings.font_size)} : settings, !hidden && state.playing, reduced.matches);
+    effects.render(personal ? {...settings,position_x:50,position_y:60,font_size:Math.min(36,settings.font_size),fx_intensity:settings.fx_intensity*.65} : settings, !hidden && state.playing, reduced.matches);
     if (next !== index) {
       const prior = index; index = next; wordIndex = -1;
       wordTimes = lines[index]?.words.map(word => word.time) || [];
@@ -92,10 +105,11 @@ export function mountOverlay(root: HTMLElement, token: string) {
         element.getAnimations().forEach(animation => animation.cancel());
         if (!reduced.matches && settings.animation_ms && connected) {
           const direction = index < prior ? -1 : 1;
+          const motion = settings.intensity * (personal ? .3 : 1);
           element.animate([
-            {transform: `translateY(${direction * 28 * settings.intensity}px) scale(${i === 1 ? 1 - .05 * settings.intensity : 1})`, opacity: 0},
+            {transform: `translateY(${direction * 28 * motion}px) scale(${i === 1 && !personal ? 1 - .05 * motion : 1})`, opacity: 0},
             {transform: 'translateY(0) scale(1)', opacity: i === 1 ? 1 : .45}
-          ], {duration: settings.animation_ms, easing: 'cubic-bezier(.2,.75,.25,1)'});
+          ], {duration: personal ? Math.max(550,settings.animation_ms) : settings.animation_ms, easing: 'cubic-bezier(.22,.61,.36,1)'});
         }
       });
     }

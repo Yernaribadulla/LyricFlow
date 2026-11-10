@@ -20,6 +20,7 @@ from .lyrics import duration_matches, parse_lrc, score
 from .models import BrowserAudioEvent, BrowserEvent, Model, Settings, Track
 from .providers import LRCLib
 from .storage import Storage, data_directory
+from .version import VERSION
 from .windows_media import monitor
 
 
@@ -68,7 +69,7 @@ def create_app(
             await engine.close()
             store.close()
 
-    app = FastAPI(title="LyricFlow", version="0.3.0", lifespan=lifespan)
+    app = FastAPI(title="LyricFlow", version=VERSION, lifespan=lifespan)
     # LAN requires explicit launcher setting. A token is still required for all data.
     allowed = ["127.0.0.1", "localhost", "testserver"]
     if os.getenv("LYRICFLOW_LAN") == "1":
@@ -116,7 +117,7 @@ def create_app(
 
     @app.get("/api/health")
     def health():
-        return {"status": "ok", "version": "0.3.0"}
+        return {"status": "ok", "version": VERSION, "desktop_available": engine().desktop_available}
 
     @app.get("/api/status", dependencies=protected)
     async def status():

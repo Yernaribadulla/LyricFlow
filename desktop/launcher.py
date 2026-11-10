@@ -16,6 +16,18 @@ import httpx
 import uvicorn
 
 from backend.app.storage import Storage, data_directory
+from backend.app.version import VERSION
+
+
+def server_conflict(health: dict, headless: bool) -> str:
+    if health.get("version") != VERSION:
+        return (
+            f"Уже запущен сервер LyricFlow {health.get('version', '?')}, а открывается версия {VERSION}. "
+            "Завершите старый LyricFlow через значок в трее (Quit LyricFlow) и повторите запуск."
+        )
+    if not headless and not health.get("desktop_available"):
+        return "Уже запущен сервер без настольного окна. Остановите его и запустите LyricFlow заново."
+    return ""
 
 
 def configure_logging(directory: Path) -> None:
@@ -207,8 +219,20 @@ def main() -> None:
                 f"{base}/api/status", headers={"Authorization": f"Bearer {store.token}"}, timeout=2
             )
             response.raise_for_status()
+            health = httpx.get(f"{base}/api/health", timeout=2)
+            health.raise_for_status()
         except Exception:
             raise SystemExit(f"Port {args.port} is occupied by another application") from None
+        conflict = server_conflict(health.json(), args.headless)
+        if conflict:
+            logging.error(conflict)
+            store.close()
+            if sys.platform == "win32" and not args.headless:
+                import ctypes
+
+                ctypes.windll.user32.MessageBoxW(None, conflict, "LyricFlow — перезапуск", 0x40)
+                return
+            raise SystemExit(conflict)
         if not args.headless:
             webbrowser.open(f"{base}/#token={store.token}")
         store.close()

@@ -9,11 +9,12 @@ if (Get-Command npm.cmd -ErrorAction SilentlyContinue) {
 } else { throw 'Node.js with npm is required for building' }
 & .\.venv\Scripts\python.exe -m pytest tests/unit tests/integration
 if ($LASTEXITCODE) { throw 'Tests failed' }
-& .\.venv\Scripts\python.exe -m PyInstaller --noconfirm LyricFlow.spec
+$releaseVersion = & .\.venv\Scripts\python.exe -c 'from backend.app.version import VERSION; print(VERSION)'
+if ($LASTEXITCODE) { throw 'Cannot determine release version' }
+$releaseDist = "dist/v$releaseVersion"
+if (Test-Path "$releaseDist/LyricFlow/LyricFlow.exe") { throw 'Release folder already exists; move it aside before rebuilding, after closing the application' }
+& .\.venv\Scripts\python.exe -m PyInstaller --noconfirm --distpath $releaseDist LyricFlow.spec
 if ($LASTEXITCODE) { throw 'Packaging failed' }
-Copy-Item -LiteralPath 'extension' -Destination 'dist\LyricFlow\extension' -Recurse -Force
-Copy-Item -LiteralPath 'README.md' -Destination 'dist\LyricFlow\README.md' -Force
-Copy-Item -LiteralPath 'docs' -Destination 'dist\LyricFlow\docs' -Recurse -Force
-& .\.venv\Scripts\python.exe scripts\release.py
+& .\.venv\Scripts\python.exe scripts\release.py --dist-dir "$releaseDist/LyricFlow" --version $releaseVersion
 if ($LASTEXITCODE) { throw 'Release packaging failed' }
-Write-Host 'Build ready: dist\LyricFlow\LyricFlow.exe'
+Write-Host "Build ready: $releaseDist/LyricFlow/LyricFlow.exe"

@@ -1,6 +1,7 @@
 import {connect} from './socket';
 import {lyricsPresentation} from './lyrics-status';
 import type {Settings, State} from './types';
+import {version as uiVersion} from '../package.json';
 
 const icon = (name: string) => ({wave: '≋', appearance: '◈', playback: '▷', system: '⚙', overlay: '▣'}[name] || '•');
 export function mountDashboard(root: HTMLElement, token: string) {
@@ -12,7 +13,7 @@ export function mountDashboard(root: HTMLElement, token: string) {
   }
   root.innerHTML = `<aside class="sidebar"><a class="brand" href="/"><span class="brand-mark">≋</span>LyricFlow<span class="beta">BETA</span></a>
     <div class="nav-label">WORKSPACE</div><nav><button class="nav active" data-tab="studio">${icon('wave')}<span>Студия</span></button><button class="nav" data-tab="appearance">${icon('appearance')}<span>Оформление</span></button><button class="nav" data-tab="playback">${icon('playback')}<span>Воспроизведение</span></button><button class="nav" data-tab="overlay">${icon('overlay')}<span>Оверлей</span></button><button class="nav" data-tab="system">${icon('system')}<span>Система</span></button></nav>
-    <div class="sidebar-bottom"><span class="status-dot" id="connection-dot"></span><span id="connection">Подключение…</span><small>LOCAL ENGINE · v0.3.0</small></div></aside>
+    <div class="sidebar-bottom"><span class="status-dot" id="connection-dot"></span><span id="connection">Подключение…</span><small>LOCAL ENGINE · подключение…</small></div></aside>
     <main class="workspace"><header><div><div class="eyebrow">YOUR MUSIC, IN MOTION</div><h1 id="page-title">Студия</h1></div><a id="open-overlay" class="button" target="_blank">Открыть оверлей ↗</a></header>
     <section data-panel="studio"><div class="studio-grid"><div class="preview-card"><div class="card-heading"><span><span class="status-dot"></span>LIVE PREVIEW</span><span class="muted" id="canvas-size">1920 × 1080</span></div><div class="preview-screen"><div class="preview-empty" id="preview-empty"><div class="empty-wave">▂ ▅ █ ▃ ▆ ▂</div><h2>Включите свою музыку</h2><p>Подключите расширение и запустите песню.<br>Синхронизированный текст появится здесь.</p></div><div class="preview-viewport"><iframe title="Предпросмотр прозрачного оверлея" id="preview"></iframe></div><div class="preview-watermark">TRANSPARENT CANVAS</div></div><div class="preview-footer"><span>◉ Прозрачный фон</span><span>Анимация следует за музыкой</span></div></div>
     <div class="now-card"><div class="eyebrow">СЕЙЧАС ИГРАЕТ</div><div class="album-art">≋</div><h2 id="track-title">Ожидание музыки</h2><p id="track-artist">YouTube · YouTube Music · HTML5</p><div class="progress"><div id="progress-fill"></div></div><div class="time-row"><span id="position">0:00</span><span id="duration">0:00</span></div><div class="track-status" id="playback-status">Нет активного источника</div><div class="provider-status" id="lyrics-status">Подключите браузер</div></div></div>
@@ -26,21 +27,42 @@ export function mountDashboard(root: HTMLElement, token: string) {
     <section data-panel="system" hidden><div class="settings-grid" id="system-fields"></div><div class="card"><h2>Расширение браузера</h2><p>В Chrome / Edge откройте страницу расширений, включите режим разработчика и загрузите папку <code>extension</code>. Вставьте токен в настройки расширения и обновите музыкальные вкладки.</p><button type="button" id="copy-token">Копировать токен подключения</button><p id="windows-status" class="muted"></p><p class="hint">Автозапуск, трей и окно захвата обслуживает Windows launcher. LAN binding применяется после перезапуска; открывает доступ через локальную сеть.</p></div><div class="card actions"><button type="button" id="clear-cache">Очистить кеш</button><button type="button" id="show-logs">Показать журнал</button><button type="button" id="logout">Выйти из панели</button><pre id="logs"></pre></div></section>
     <footer id="save-bar" hidden><span>Настройки сохраняются на этом компьютере</span><button class="primary" type="submit">Сохранить изменения</button></footer></form>
     <div class="toast" id="toast" role="status" hidden></div><footer class="app-footer">LYRICFLOW <span>Made for your next live moment.</span></footer></main>`;
-  let state: State|null = null, settings: Settings|null = null, overlayToken = '', lastSources = 0, searching = false;
+  let state: State|null = null, settings: Settings|null = null, overlayToken = '', lastSources = 0, searching = false, lastConnection = '';
   const el = <T extends HTMLElement = HTMLElement>(id: string) => root.querySelector<T>(`#${id}`)!;
   const previewTitle = el('preview-empty').querySelector('h2')!;
   const previewDescription = el('preview-empty').querySelector('p')!;
   const previewActions = document.createElement('div'); previewActions.className = 'preview-actions';
   const sourceCheck = document.createElement('p'); sourceCheck.className='provider-status';sourceCheck.id='source-check';el('lyrics-status').after(sourceCheck);
   const personalButton = document.createElement('button'); personalButton.type='button'; personalButton.textContent='Оверлей для себя';personalButton.className='button';el('open-overlay').before(personalButton);
-  personalButton.onclick = async () => {try {await api('desktop/personal',{});toast('Личное окно открыто. Подведите мышь к верхнему краю для меню.');} catch(error) {toast((error as Error).message,true);}};
+  personalButton.disabled = true;
+  const serverWarning = document.createElement('p'); serverWarning.id='server-warning';serverWarning.className='card';serverWarning.hidden=true;root.querySelector('header')!.after(serverWarning);
+  async function checkServer() {
+    const health = await api('health');
+    root.querySelector('.sidebar-bottom small')!.textContent = `LOCAL ENGINE · v${health.version || '?'}`;
+    const mismatch = health.version !== uiVersion;
+    serverWarning.hidden = !mismatch;
+    serverWarning.textContent = `Панель ${uiVersion} подключена к серверу ${health.version || 'неизвестной версии'}. Завершите LyricFlow через значок в трее и снова запустите Start-LyricFlow.cmd. Затем обновите эту страницу.`;
+    personalButton.disabled = mismatch;
+    return health;
+  }
+  personalButton.onclick = async () => {try {
+    const health = await checkServer();
+    if (health.version !== uiVersion) return;
+    if (!health.desktop_available) {toast('Для личного оверлея завершите сервер и запустите Start-LyricFlow.cmd без --headless.',true);return;}
+    await api('desktop/personal',{});toast('Личное окно открыто. Меню находится у верхнего левого края окна.');
+  } catch(error) {toast((error as Error).message,true);}};
   previewActions.innerHTML = '<button type="button" class="primary" id="preview-action" hidden>Открыть текст</button><button type="button" id="preview-import" hidden>Импорт LRC</button>';
   el('preview-empty').append(previewActions);
   let toastTimer: ReturnType<typeof setTimeout>;
   function toast(message: string, error = false) {el('toast').textContent = message; el('toast').hidden = false; el('toast').classList.toggle('error', error); clearTimeout(toastTimer); toastTimer = setTimeout(() => el('toast').hidden = true, 5000);}
   async function api(path: string, body?: unknown) {
     const response = await fetch('/api/' + path, {method: body === undefined ? 'GET' : 'POST', headers: {'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json'}, body: body === undefined ? undefined : JSON.stringify(body)});
-    if (!response.ok) {if (response.status === 401) toast('Токен не принят. Выйдите из панели и подключитесь заново.', true); throw new Error(`Ошибка ${response.status}: ${await response.text()}`);}
+    if (!response.ok) {
+      if (response.status === 401) throw new Error('Токен не принят. Выйдите из панели и подключитесь заново.');
+      if (response.status === 404 && path === 'desktop/personal') throw new Error('Запущен старый сервер. Завершите LyricFlow через трей и запустите Start-LyricFlow.cmd заново.');
+      const body = await response.json().catch(() => null);
+      throw new Error(typeof body?.detail === 'string' ? body.detail : `Не удалось выполнить действие (ошибка ${response.status}).`);
+    }
     return response.json();
   }
   const guarded = (fn: () => Promise<unknown>) => () => fn().catch(error => toast(error.message, true));
@@ -114,7 +136,12 @@ export function mountDashboard(root: HTMLElement, token: string) {
     root.querySelectorAll('[data-tab]').forEach(tab => tab.classList.toggle('active', tab === button));
     el('page-title').textContent = button.textContent!.slice(1).trim(); el('save-bar').hidden = button.dataset.tab === 'studio'; resizePreview();
   });
-  el('preview-action').onclick = () => {
+  el('preview-action').onclick = guarded(async () => {
+    if (state && lyricsPresentation(state).action === 'source') {
+      const current = await api('settings');
+      await api('settings', {...current, selected_source:null, auto_detection:true});
+      return;
+    }
     root.querySelector<HTMLButtonElement>('[data-tab="playback"]')!.click();
     el<HTMLInputElement>('search-title').value = state?.track?.title || '';
     el<HTMLInputElement>('search-artist').value = state?.track?.artist || '';
@@ -122,7 +149,7 @@ export function mountDashboard(root: HTMLElement, token: string) {
       const details = el('plain-lyrics').closest('details')!;
       details.open = true; details.scrollIntoView({block: 'center'});
     } else el('search-title').focus();
-  };
+  });
   el('preview-import').onclick = () => el<HTMLInputElement>('import-file').click();
   root.querySelectorAll<HTMLElement>('[data-mode]').forEach(button => button.onclick = guarded(async () => {if (settings) await save({...settings, mode: button.dataset.mode as Settings['mode']});}));
   root.querySelectorAll<HTMLElement>('[data-size]').forEach(button => button.onclick = () => {
@@ -187,10 +214,13 @@ export function mountDashboard(root: HTMLElement, token: string) {
     previewTitle.textContent = presentation.title;
     previewDescription.textContent = presentation.description;
     el('preview-action').hidden = !presentation.action;
-    el('preview-action').textContent = presentation.action === 'text' ? 'Открыть текст' : 'Найти текст';
-    el('preview-import').hidden = !presentation.action;
+    el('preview-action').textContent = presentation.action === 'source' ? 'Включить автовыбор' : presentation.action === 'text' ? 'Открыть текст' : 'Найти текст';
+    el('preview-import').hidden = !presentation.action || presentation.action === 'source';
     if (performance.now() - lastSources > 2500 || ['source_changed','track_changed','state'].includes(event.type)) {lastSources = performance.now(); sources().catch(() => {});}
   }, status => {
+    if (status === 'connected' && lastConnection !== 'connected') checkServer().catch(error => toast(error.message,true));
+    if (status !== 'connected') personalButton.disabled = true;
+    lastConnection = status;
     el('connection').textContent = {connected: 'Движок подключён', disconnected: 'Переподключение…', unauthorized: 'Неверный токен'}[status] || status;
     el('connection-dot').classList.toggle('offline', status !== 'connected');
   });

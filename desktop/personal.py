@@ -1,9 +1,9 @@
 """A local always-on-top lyric window; only its controls fade when the pointer leaves."""
 
-from PySide6.QtCore import Qt, QTimer, QUrl
+from PySide6.QtCore import QEasingCurve, QPropertyAnimation, Qt, QTimer, QUrl
 from PySide6.QtGui import QColor, QCursor
 from PySide6.QtWebEngineWidgets import QWebEngineView
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QPushButton, QWidget
+from PySide6.QtWidgets import QFrame, QGraphicsOpacityEffect, QHBoxLayout, QPushButton, QWidget
 
 
 class DragButton(QPushButton):
@@ -47,6 +47,13 @@ class PersonalOverlay(QWidget):
         self.controls.resize(410, 52)
         self.controls.move(12, 8)
         self.controls_visible = True
+        self.menu_opacity = QGraphicsOpacityEffect(self.controls)
+        self.controls.setGraphicsEffect(self.menu_opacity)
+        self.menu_opacity.setOpacity(1)
+        self.menu_animation = QPropertyAnimation(self.menu_opacity, b"opacity", self)
+        self.menu_animation.setDuration(280)
+        self.menu_animation.setEasingCurve(QEasingCurve.Type.InOutCubic)
+        self.menu_animation.finished.connect(self.finish_menu_animation)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.update_proximity)
         self.timer.start(120)
@@ -66,12 +73,27 @@ class PersonalOverlay(QWidget):
         if near == self.controls_visible:
             return
         self.controls_visible = near
-        self.controls.setVisible(near)
-        # When the menu is hidden, game clicks pass through the entire personal window.
+        self.menu_animation.stop()
+        if near:
+            self.set_click_through(False)
+            self.controls.show()
+        self.menu_animation.setStartValue(self.menu_opacity.opacity())
+        self.menu_animation.setEndValue(1.0 if near else 0.0)
+        self.menu_animation.start()
+
+    def finish_menu_animation(self):
+        if not self.controls_visible:
+            self.controls.hide()
+            self.set_click_through(True)
+
+    def set_click_through(self, enabled):
+        # Changing the native flag recreates the window. Never reopen a closed overlay.
+        visible = self.isVisible()
         geometry = self.geometry()
-        self.setWindowFlag(Qt.WindowType.WindowTransparentForInput, not near)
+        self.setWindowFlag(Qt.WindowType.WindowTransparentForInput, enabled)
         self.setGeometry(geometry)
-        self.show()
+        if visible:
+            self.show()
 
     def showEvent(self, event):
         self.controls.raise_()

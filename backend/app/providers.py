@@ -13,6 +13,7 @@ import httpx
 from .lyrics import duration_matches, normalize, parse_lrc, query_track, score
 from .models import Lyrics, Track
 from .storage import Storage
+from .version import VERSION
 
 
 class FingerprintProvider(Protocol):
@@ -40,7 +41,8 @@ class LRCLib:
             timeout=12,
             headers={
                 "User-Agent": os.getenv(
-                    "LYRICFLOW_USER_AGENT", "LyricFlow/0.3.0 (https://github.com/Yernaribadulla/LyricFlow)"
+                    "LYRICFLOW_USER_AGENT",
+                    f"LyricFlow/{VERSION} (https://github.com/Yernaribadulla/LyricFlow)",
                 )
             },
         )

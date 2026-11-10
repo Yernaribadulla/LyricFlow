@@ -10,6 +10,13 @@ const detected: Pick<State, 'source_id'|'track'|'lyrics'|'status'> = {
 };
 
 describe('lyrics availability in preview', () => {
+  it('offers recovery when an old browser session is still pinned', () => {
+    const result = lyricsPresentation({...detected, source_id:null, settings:{selected_source:'old-tab',auto_detection:true}});
+    expect(result.title).toBe('Выбранная вкладка недоступна');
+    expect(result.action).toBe('source');
+    expect(result.hidden).toBe(false);
+    expect(lyricsPresentation({...detected,source_id:null,settings:{selected_source:null,auto_detection:false}}).action).toBe('source');
+  });
   it('explains plain lyrics for a detected track and offers to read them', () => {
     const result = lyricsPresentation(detected);
     expect(result.title).toBe('Текст найден, но без таймкодов');

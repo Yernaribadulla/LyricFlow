@@ -5,14 +5,16 @@ export interface LyricsPresentation {
   title: string;
   description: string;
   status: string;
-  action: 'text'|'search'|null;
+  action: 'text'|'search'|'source'|null;
 }
 
 /** Detection and availability of timed lyrics are separate states. */
-export function lyricsPresentation(state: Pick<State, 'source_id'|'track'|'lyrics'|'status'>): LyricsPresentation {
+export function lyricsPresentation(state: Pick<State, 'source_id'|'track'|'lyrics'|'status'> & {settings?: Pick<State['settings'], 'selected_source'|'auto_detection'>}): LyricsPresentation {
   const view = (title: string, description: string, status: string, action: LyricsPresentation['action'] = null, hidden = false) =>
     ({title, description, status, action, hidden});
-  if (!state.source_id) return view('Включите свою музыку', 'Подключите расширение и запустите песню. Синхронизированный текст появится здесь.', 'Нет активного источника');
+  if (!state.source_id && state.settings?.selected_source) return view('Выбранная вкладка недоступна', 'Сохранённая вкладка закрыта или браузер был перезапущен. Включите автовыбор, чтобы подключить текущую музыку.', 'Ожидание выбранной вкладки', 'source');
+  if (!state.source_id && state.settings?.auto_detection === false) return view('Определение музыки выключено', 'Включите автовыбор источника, чтобы подключить текущую музыку.', 'Автоопределение выключено', 'source');
+  if (!state.source_id) return view('Включите свою музыку', 'Запустите песню. Если она уже играет, обновите музыкальную вкладку и проверьте подключение расширения.', 'Нет активного источника');
   if (!state.track?.title) return view('Не удалось определить песню', 'Источник подключён, но название недоступно. Укажите песню в ручном поиске или импортируйте LRC.', 'Название песни недоступно', 'search');
   if (state.status === 'Searching lyrics') return view('Ищем текст песни', 'Песня определена. Проверяем, есть ли текст с временными метками.', 'Поиск текста…');
   switch (state.lyrics.mode) {
