@@ -161,7 +161,7 @@ def qt_app(server, store: Storage, base: str, smoke_seconds: float = 0) -> int:
         ("Close capture windows", lambda: [w.close() for w in captures]),
         (
             "Copy browser-source URL",
-            lambda: app.clipboard().setText(f"{base}/overlay#token={store.overlay_token}"),
+            lambda: app.clipboard().setText(f"{base}/overlay.html#token={store.overlay_token}"),
         ),
         ("Quit LyricFlow", app.quit),
     ]:

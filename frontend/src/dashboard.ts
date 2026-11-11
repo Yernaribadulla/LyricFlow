@@ -126,7 +126,7 @@ export function mountDashboard(root: HTMLElement, token: string) {
   }
   new ResizeObserver(resizePreview).observe(el('preview').parentElement!);
   async function save(s: Settings) {fillSettings(await api('settings', s)); toast('Настройки сохранены');}
-  const overlayUrl = () => `${location.origin}/overlay#token=${overlayToken}`;
+  const overlayUrl = () => `${location.origin}/overlay.html#token=${overlayToken}`;
   const copy = async (value: string) => {await navigator.clipboard.writeText(value); toast('Скопировано');};
   el('copy-url').onclick = guarded(() => copy(overlayUrl()));
   el('copy-token').onclick = guarded(() => copy(token));

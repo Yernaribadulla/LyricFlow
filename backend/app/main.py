@@ -309,6 +309,7 @@ def create_app(
 
         @app.get("/")
         @app.get("/overlay")
+        @app.get("/overlay.html")
         def frontend():
             return FileResponse(dist / "index.html")
 

@@ -10,7 +10,8 @@ from tests.e2e.test_browser_pipeline import BASE, backend, wait_for  # noqa: F40
 pytestmark = pytest.mark.skipif(os.getenv("LYRICFLOW_E2E") != "1", reason="Opt-in browser E2E")
 
 
-def test_chroma_covers_empty_viewport_and_normal_overlay_stays_transparent(backend):  # noqa: F811
+@pytest.mark.parametrize("overlay_path", ["/overlay", "/overlay.html"])
+def test_chroma_covers_empty_viewport_and_normal_overlay_stays_transparent(backend, overlay_path):  # noqa: F811
     from base64 import b64encode
 
     with sync_playwright() as p:
@@ -18,7 +19,7 @@ def test_chroma_covers_empty_viewport_and_normal_overlay_stays_transparent(backe
         try:
             page = browser.new_page(viewport={"width": 640, "height": 360})
             for query, pixel in [("?chroma=1", [0, 255, 0, 255]), ("", [0, 0, 0, 0])]:
-                page.goto(BASE + "/overlay" + query + "#token=" + backend["overlay"])
+                page.goto(BASE + overlay_path + query + "#token=" + backend["overlay"])
                 expect(page.locator(".lyric-stage")).to_have_count(1)
                 for width, height in [(640, 360), (360, 640)]:
                     page.set_viewport_size({"width": width, "height": height})
@@ -36,7 +37,8 @@ def test_chroma_covers_empty_viewport_and_normal_overlay_stays_transparent(backe
             browser.close()
 
 
-def test_intro_gaps_backing_and_automatic_karaoke(backend):  # noqa: F811
+@pytest.mark.parametrize("overlay_path", ["/overlay", "/overlay.html"])
+def test_intro_gaps_backing_and_automatic_karaoke(backend, overlay_path):  # noqa: F811
     client = backend["client"]
     settings = client.get("/api/settings").json()
     client.post("/api/settings", json={**settings, "auto_karaoke": True}).raise_for_status()
@@ -58,7 +60,7 @@ def test_intro_gaps_backing_and_automatic_karaoke(backend):  # noqa: F811
         browser = p.chromium.launch(headless=True)
         try:
             page = browser.new_page()
-            page.goto(BASE + "/overlay#token=" + backend["overlay"])
+            page.goto(BASE + overlay_path + "#token=" + backend["overlay"])
             expect(page.locator(".overlay-notice")).to_have_text("music's coming...")
             expect(page.locator(".lyric-stage")).to_have_attribute("data-mode", "karaoke")
             bridge.send(json.dumps({**event, "type": "seeked", "position": 6.5}))
