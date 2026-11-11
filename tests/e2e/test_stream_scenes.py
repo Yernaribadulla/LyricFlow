@@ -10,6 +10,32 @@ from tests.e2e.test_browser_pipeline import BASE, backend, wait_for  # noqa: F40
 pytestmark = pytest.mark.skipif(os.getenv("LYRICFLOW_E2E") != "1", reason="Opt-in browser E2E")
 
 
+def test_chroma_covers_empty_viewport_and_normal_overlay_stays_transparent(backend):  # noqa: F811
+    from base64 import b64encode
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        try:
+            page = browser.new_page(viewport={"width": 640, "height": 360})
+            for query, pixel in [("?chroma=1", [0, 255, 0, 255]), ("", [0, 0, 0, 0])]:
+                page.goto(BASE + "/overlay" + query + "#token=" + backend["overlay"])
+                expect(page.locator(".lyric-stage")).to_have_count(1)
+                for width, height in [(640, 360), (360, 640)]:
+                    page.set_viewport_size({"width": width, "height": height})
+                    png = b64encode(page.screenshot(omit_background=True)).decode()
+                    pixels = page.evaluate("""async png => {
+                        const img=new Image(); img.src='data:image/png;base64,'+png; await img.decode();
+                        const canvas=document.createElement('canvas');
+                        canvas.width=img.width; canvas.height=img.height;
+                        const ctx=canvas.getContext('2d'); ctx.drawImage(img,0,0);
+                        return [[0,0],[img.width>>1,img.height>>1],[img.width-1,img.height-1]]
+                            .map(([x,y])=>Array.from(ctx.getImageData(x,y,1,1).data));
+                    }""", png)
+                    assert pixels == [pixel] * 3
+        finally:
+            browser.close()
+
+
 def test_intro_gaps_backing_and_automatic_karaoke(backend):  # noqa: F811
     client = backend["client"]
     settings = client.get("/api/settings").json()

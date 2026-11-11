@@ -12,7 +12,10 @@ export function mountOverlay(root: HTMLElement, token: string) {
   const idleTitle = document.createElement('strong'), idleHint = document.createElement('small');
   idleHint.textContent='Кнопки под текстом появятся при наведении. Потяните «Размер», чтобы увеличить или уменьшить окно и текст.';
   idle.append(idleTitle,idleHint); if (personal) root.append(idle);
-  if (new URLSearchParams(location.search).get('chroma') === '1') document.body.classList.add('chroma');
+  if (new URLSearchParams(location.search).get('chroma') === '1') {
+    document.body.classList.add('chroma');
+    document.documentElement.classList.add('chroma');
+  }
   const stage = document.createElement('div'); stage.className = 'lyric-stage'; root.append(stage);
   const notice = document.createElement('div'); notice.className = 'overlay-notice'; notice.hidden = true; stage.append(notice);
   const effects = new BeatEffects(root, stage);
