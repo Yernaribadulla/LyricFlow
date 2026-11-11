@@ -135,7 +135,7 @@ def qt_app(server, store: Storage, base: str, smoke_seconds: float = 0) -> int:
         overlay = QWebEngineView()
         overlay.setWindowTitle("LyricFlow Chroma" if chroma else "LyricFlow Transparent")
         overlay.resize(settings.width, settings.height)
-        overlay.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, True)
+        overlay.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, not chroma)
         if chroma:
             # Qt's white page surface can show through before the HTML paints.
             # Keep the native surface and the web document the same key colour.
