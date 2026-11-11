@@ -56,20 +56,28 @@ export function mountOverlay(root: HTMLElement, token: string) {
   function setText(element: HTMLElement, line: Line|undefined, karaoke: boolean) {
     element.replaceChildren();
     if (!line) return;
+    const lead = document.createElement('div'); lead.className='lead-vocal';
+    const backing = document.createElement('div'); backing.className='backing-line';
     let depth = 0;
-    const appendVocal = (target: HTMLElement, text: string) => {
+    const appendVocal = (text: string, timingIndex?: number) => {
       const result = vocalParts(text, depth); depth = result.depth;
       for (const part of result.parts) {
-        if (!part.backing) target.append(document.createTextNode(part.text));
-        else {const backing = document.createElement('span'); backing.className='backing-vocal';backing.textContent=part.text;target.append(backing);}
+        const target = part.backing ? backing : lead;
+        if (part.backing && backing.textContent?.endsWith(')') && part.text.startsWith('(')) backing.append(' ');
+        const span = document.createElement('span'); span.textContent=part.text;
+        if (part.backing) span.classList.add('backing-vocal');
+        if (timingIndex !== undefined && part.text.trim()) {span.classList.add('word');span.dataset.wordIndex=String(timingIndex);}
+        target.append(span);
       }
     };
     if (karaoke && line.words.length) {
       // Preserve prefix text before the first timed word, if present.
       const joined = line.words.map(word => word.text).join('').trim();
-      if (line.text.endsWith(joined)) appendVocal(element,line.text.slice(0, line.text.length - joined.length));
-      for (const word of line.words) {const span = document.createElement('span'); appendVocal(span,word.text); span.className = 'word'; element.append(span);}
-    } else appendVocal(element,line.text);
+      if (line.text.endsWith(joined)) appendVocal(line.text.slice(0, line.text.length - joined.length));
+      line.words.forEach((word,i) => appendVocal(word.text,i));
+    } else appendVocal(line.text);
+    if (lead.textContent?.trim()) element.append(lead);
+    if (backing.textContent?.trim()) element.append(backing);
   }
   function frame() {
     requestAnimationFrame(frame);
@@ -119,7 +127,7 @@ export function mountOverlay(root: HTMLElement, token: string) {
     }
     if (mode === 'karaoke' && lines[index]?.words.length) {
       const active = activeLine(wordTimes, position);
-      if (active !== wordIndex) {wordIndex = active; slots[1].querySelectorAll('.word').forEach((el, i) => el.classList.toggle('sung', i <= active));}
+      if (active !== wordIndex) {wordIndex = active; slots[1].querySelectorAll<HTMLElement>('.word').forEach(el => el.classList.toggle('sung', Number(el.dataset.wordIndex) <= active));}
     }
   }
   requestAnimationFrame(frame);

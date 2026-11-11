@@ -39,11 +39,40 @@ def test_intro_gaps_backing_and_automatic_karaoke(backend):  # noqa: F811
             expect(page.locator(".current")).to_be_visible()
             expect(page.locator(".current .word.sung")).to_have_count(2)
             expect(page.locator(".current .backing-vocal")).to_have_count(2)
-            expect(page.locator(".current .backing-vocal").first).to_have_css("opacity", "0.62")
+            expect(page.locator(".current .backing-line")).to_have_css("opacity", "0.62")
+            layout = page.locator(".current").evaluate("""el => {
+                const lead=el.querySelector('.lead-vocal'),back=el.querySelector('.backing-line');
+                return {leadBottom:lead.getBoundingClientRect().bottom,backTop:back.getBoundingClientRect().top,
+                    ratio:parseFloat(getComputedStyle(back).fontSize)/parseFloat(getComputedStyle(lead).fontSize)};
+            }""")
+            assert layout["backTop"] > layout["leadBottom"]
+            assert layout["ratio"] == pytest.approx(0.65)
             bridge.send(json.dumps({**event, "type": "seeked", "position": 9}))
             expect(page.locator(".overlay-notice")).to_have_text("♫")
             bridge.send(json.dumps({**event, "type": "seeked", "position": 21}))
             expect(page.locator(".current")).to_have_text("Next verse")
+            # Moving backing vocals below the lead must not reorder their karaoke timestamps.
+            client.post(
+                "/api/lyrics/import",
+                json={"text": "[00:00]<00:00>До <00:01>(эхо) <00:02>после <00:03>(да)конец<00:04>"},
+            ).raise_for_status()
+            bridge.send(json.dumps({**event, "type": "seeked", "position": 1.5}))
+            expect(page.locator(".current .lead-vocal")).to_have_text("До после конец")
+            expect(page.locator(".current .backing-line")).to_have_text("(эхо) (да)")
+            expect(page.locator(".current .lead-vocal .sung")).to_have_count(1)
+            expect(page.locator(".current .backing-line .sung")).to_have_count(1)
+            bridge.send(json.dumps({**event, "type": "seeked", "position": 3.2}))
+            expect(page.locator(".current .lead-vocal .sung")).to_have_count(3)
+            expect(page.locator(".current .backing-line .sung")).to_have_count(2)
+            client.post(
+                "/api/settings", json={**settings, "auto_karaoke": True, "backing_vocals": "hide"}
+            ).raise_for_status()
+            expect(page.locator(".current .backing-line")).to_be_hidden()
+            expect(page.locator(".current .lead-vocal")).to_be_visible()
+            client.post(
+                "/api/settings", json={**settings, "auto_karaoke": True, "backing_vocals": "normal"}
+            ).raise_for_status()
+            expect(page.locator(".current .backing-line")).to_be_visible()
             # New ordinary LRC restores the user's original mode without rewriting settings.
             client.post("/api/lyrics/import", json={"text": "[00:00]Normal line"})
             expect(page.locator(".lyric-stage")).to_have_attribute("data-mode", "cinematic")
