@@ -3,6 +3,7 @@ import {activeLine, SyncClock} from './sync';
 import {BeatEffects} from './effects';
 import {effectiveMode, instrumental, overlayScene, vocalParts} from './overlay-scene';
 import type {Line, Settings, State} from './types';
+import {t} from './i18n';
 
 export function mountOverlay(root: HTMLElement, token: string) {
   document.body.className = 'overlay-page';
@@ -37,6 +38,8 @@ export function mountOverlay(root: HTMLElement, token: string) {
   function applySettings(s: Settings) {
     const key = JSON.stringify(s); if (key === lastSettings) return; lastSettings = key;
     updateEffectSettings(s);
+    document.documentElement.lang=s.language || 'ru';
+    idleHint.textContent=t('Кнопки под текстом появятся при наведении. Потяните «Размер», чтобы увеличить или уменьшить окно и текст.',s.language || 'ru');
     stage.style.fontFamily = s.font_family;
     stage.style.fontSize = `${personal ? personalFont(s) : s.mode === 'compact' ? Math.min(36, s.font_size) : s.font_size}px`;
     stage.style.fontWeight = String(s.font_weight);
@@ -102,7 +105,7 @@ export function mountOverlay(root: HTMLElement, token: string) {
         : stale ? 'LyricFlow · ждём данные музыкальной вкладки'
         : !state.playing ? 'LyricFlow · на паузе'
         : state.track?.duration && clock.value() >= state.track.duration ? 'LyricFlow · песня завершилась' : '';
-      idleTitle.textContent=title; idle.classList.toggle('visible',!!title);
+      idleTitle.textContent=t(title,settings?.language || 'ru'); idle.classList.toggle('visible',!!title);
     }
     if (!state || !settings) return;
     const position = clock.value() + (settings.offset_ms + settings.latency_ms) / 1000;
@@ -112,7 +115,7 @@ export function mountOverlay(root: HTMLElement, token: string) {
     if (sceneKey !== nextSceneKey) {
       sceneKey=nextSceneKey;notice.textContent=scene.text;notice.hidden=scene.kind!=='notice';
       stage.classList.toggle('is-notice',scene.kind==='notice');
-      notice.setAttribute('aria-label',scene.text==='♫'?'Музыкальный проигрыш':scene.text);
+      notice.setAttribute('aria-label',scene.text==='♫'?t('Музыкальный проигрыш',settings.language || 'ru'):scene.text);
       notice.classList.toggle('music-symbol',scene.text==='♫');
     }
     const hidden = !connected || stale || (settings.hide_on_pause && !state.playing) ||

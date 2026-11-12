@@ -38,7 +38,10 @@ async def monitor(engine) -> None:
                 position = timeline.position.total_seconds()
                 if playing and timeline.last_updated_time:
                     elapsed = (datetime.now(timezone.utc) - timeline.last_updated_time).total_seconds()
-                    position += max(0, min(60, elapsed)) * rate
+                    position += max(0, elapsed) * rate
+                duration = max(0, timeline.end_time.total_seconds())
+                if duration:
+                    position = min(position, duration)
                 engine.ingest(
                     BrowserEvent(
                         source_id=f"windows:{session.source_app_user_model_id}:{index}",
@@ -52,7 +55,7 @@ async def monitor(engine) -> None:
                             title=properties.title or "",
                             artist=properties.artist or "",
                             album=properties.album_title or "",
-                            duration=max(0, timeline.end_time.total_seconds()),
+                            duration=duration,
                         ),
                     )
                 )

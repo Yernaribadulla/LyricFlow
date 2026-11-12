@@ -127,3 +127,69 @@ def test_no_wildcard_cors(client):
         "/api/settings", headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "POST"}
     )
     assert response.headers.get("Access-Control-Allow-Origin") is None
+
+
+def test_language_persists_and_appearance_reset_preserves_other_settings(client, auth):
+    from backend.app.models import Settings
+
+    changed = Settings(
+        font_size=98,
+        animation_ms=90,
+        fx_enabled=True,
+        fx_color="#abcdef",
+        offset_ms=800,
+        latency_ms=200,
+        selected_source="tab:keep",
+        width=2560,
+        position_y=15,
+        hide_on_pause=True,
+        start_with_windows=True,
+    ).model_dump()
+    client.post("/api/settings", headers=auth, json=changed).raise_for_status()
+    response = client.post("/api/settings/language", headers=auth, json={"language": "en"})
+    assert response.json() == {**changed, "language": "en"}
+    assert client.app.state.engine.store.settings().language == "en"
+    assert client.post("/api/settings/language", headers=auth, json={"language": "xx"}).status_code == 422
+    assert client.post("/api/settings/appearance/reset").status_code == 401
+    reset = client.post("/api/settings/appearance/reset", headers=auth).json()
+    defaults = Settings().model_dump()
+    for key in ("font_size", "animation_ms", "fx_enabled", "fx_color", "mode", "backing_vocals"):
+        assert reset[key] == defaults[key]
+    for key in (
+        "offset_ms",
+        "latency_ms",
+        "selected_source",
+        "width",
+        "position_y",
+        "hide_on_pause",
+        "start_with_windows",
+    ):
+        assert reset[key] == changed[key]
+    assert reset["language"] == "en"
+    assert client.app.state.engine.store.settings().model_dump() == reset
+
+
+def test_capture_checks_require_fresh_selected_browser_source(client, auth):
+    with client.websocket_connect("/ws/browser") as ws:
+        ws.send_json({"type": "auth", "token": client.app.state.engine.store.token})
+        assert ws.receive_json()["language"] == "ru"
+
+        def check(source):
+            ws.send_json({"type": "source_check", "source_id": source, "request_id": "request"})
+            result = ws.receive_json()
+            assert result["type"] == "source_ready" and result["request_id"] == "request"
+            return result["registered"], result["active"]
+
+        assert check("tab:1") == (False, False)
+        assert check([]) == (False, False)
+        ws.send_json(browser_event())
+        assert check("tab:1") == (True, True)
+        ws.send_json(browser_event("tab:other"))
+        assert check("tab:other")[0]
+        client.post("/api/source/select", headers=auth, json={"source_id": "tab:other"}).raise_for_status()
+        assert check("tab:1") == (True, False)
+        client.app.state.engine.sources["tab:1"].seen -= 6
+        assert check("tab:1") == (False, False)
+        client.post("/api/settings/language", headers=auth, json={"language": "en"})
+        ws.send_json({"type": "ping"})
+        assert ws.receive_json()["language"] == "en"

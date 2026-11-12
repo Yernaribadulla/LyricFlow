@@ -2,12 +2,17 @@ import {connect} from './socket';
 import {lyricsPresentation} from './lyrics-status';
 import type {Settings, State} from './types';
 import {version as uiVersion} from '../package.json';
+import {diagnostic, getLanguage, setLanguage, t, translateUI, type Language} from './i18n';
 
 const icon = (name: string) => ({wave: '≋', appearance: '◈', playback: '▷', system: '⚙', overlay: '▣'}[name] || '•');
 export function mountDashboard(root: HTMLElement, token: string) {
   document.body.className = 'dashboard-page';
+  const languagePicker = () => '<div class="language-picker" role="group" aria-label="Language / Язык"><button type="button" data-language="en">ENG</button><button type="button" data-language="ru">РУС</button></div>';
   if (!token) {
     root.innerHTML = `<main class="login"><div class="brand-mark">≋</div><h1>LyricFlow</h1><p>Музыка становится видимой.</p><form id="login"><label>Локальный токен<input id="token" type="password" autocomplete="off" required></label><button class="primary">Открыть панель</button></form><small>Запустите Start-LyricFlow.cmd — панель подключится автоматически.<br>Либо скопируйте токен из %LOCALAPPDATA%\\LyricFlow\\token.txt.</small></main>`;
+    root.querySelector('main')!.insertAdjacentHTML('afterbegin',languagePicker());
+    root.querySelectorAll<HTMLButtonElement>('[data-language]').forEach(button=>button.onclick=()=>{setLanguage(button.dataset.language as Language);translateUI(root);});
+    translateUI(root);
     root.querySelector('form')!.onsubmit = event => {event.preventDefault(); sessionStorage.setItem('lyricflow-token', (root.querySelector('#token') as HTMLInputElement).value.trim()); location.reload();};
     return;
   }
@@ -27,12 +32,15 @@ export function mountDashboard(root: HTMLElement, token: string) {
     <section data-panel="system" hidden><div class="settings-grid" id="system-fields"></div><div class="card"><h2>Расширение браузера</h2><p>В Chrome / Edge откройте страницу расширений, включите режим разработчика и загрузите папку <code>extension</code>. Вставьте токен в настройки расширения и обновите музыкальные вкладки.</p><button type="button" id="copy-token">Копировать токен подключения</button><p id="windows-status" class="muted"></p><p class="hint">Автозапуск, трей и окно захвата обслуживает Windows launcher. LAN binding применяется после перезапуска; открывает доступ через локальную сеть.</p></div><div class="card actions"><button type="button" id="clear-cache">Очистить кеш</button><button type="button" id="show-logs">Показать журнал</button><button type="button" id="logout">Выйти из панели</button><pre id="logs"></pre></div></section>
     <footer id="save-bar" hidden><span>Настройки сохраняются на этом компьютере</span><button class="primary" type="submit">Сохранить изменения</button></footer></form>
     <div class="toast" id="toast" role="status" hidden></div><footer class="app-footer">LYRICFLOW <span>Made for your next live moment.</span></footer></main>`;
-  let state: State|null = null, settings: Settings|null = null, overlayToken = '', lastSources = 0, searching = false, lastConnection = '';
+  let state: State|null = null, settings: Settings|null = null, overlayToken = '', lastSources = 0, searching = false, lastConnection = '', resettingAppearance = false;
+  root.querySelector('header')!.insertAdjacentHTML('beforeend',languagePicker());
+  root.querySelector('[data-panel="appearance"] .section-intro')!.insertAdjacentHTML('beforeend','<button type="button" id="reset-appearance">Сбросить оформление</button>');
+  for(const id of ['track-title','track-artist','plain-lyrics','search-results','logs','source'])root.querySelector('#'+id)?.setAttribute('data-user-content','');
   const el = <T extends HTMLElement = HTMLElement>(id: string) => root.querySelector<T>(`#${id}`)!;
   const previewTitle = el('preview-empty').querySelector('h2')!;
   const previewDescription = el('preview-empty').querySelector('p')!;
   const previewActions = document.createElement('div'); previewActions.className = 'preview-actions';
-  const sourceCheck = document.createElement('p'); sourceCheck.className='provider-status';sourceCheck.id='source-check';el('lyrics-status').after(sourceCheck);
+  const sourceCheck = document.createElement('p'); sourceCheck.className='provider-status';sourceCheck.id='source-check';sourceCheck.setAttribute('data-user-content','');el('lyrics-status').after(sourceCheck);
   const personalButton = document.createElement('button'); personalButton.type='button'; personalButton.textContent='Оверлей для себя';personalButton.className='button';el('open-overlay').before(personalButton);
   personalButton.disabled = true;
   const serverWarning = document.createElement('p'); serverWarning.id='server-warning';serverWarning.className='card';serverWarning.hidden=true;root.querySelector('header')!.after(serverWarning);
@@ -41,7 +49,7 @@ export function mountDashboard(root: HTMLElement, token: string) {
     root.querySelector('.sidebar-bottom small')!.textContent = `LOCAL ENGINE · v${health.version || '?'}`;
     const mismatch = health.version !== uiVersion;
     serverWarning.hidden = !mismatch;
-    serverWarning.textContent = `Панель ${uiVersion} подключена к серверу ${health.version || 'неизвестной версии'}. Завершите LyricFlow через значок в трее и снова запустите Start-LyricFlow.cmd. Затем обновите эту страницу.`;
+    serverWarning.textContent = t('Панель {ui} подключена к серверу {server}. Завершите LyricFlow через значок в трее и снова запустите Start-LyricFlow.cmd. Затем обновите эту страницу.').replace('{ui}',uiVersion).replace('{server}',health.version || t('неизвестной версии'));
     personalButton.disabled = mismatch;
     return health;
   }
@@ -54,25 +62,25 @@ export function mountDashboard(root: HTMLElement, token: string) {
   previewActions.innerHTML = '<button type="button" class="primary" id="preview-action" hidden>Открыть текст</button><button type="button" id="preview-import" hidden>Импорт LRC</button>';
   el('preview-empty').append(previewActions);
   let toastTimer: ReturnType<typeof setTimeout>;
-  function toast(message: string, error = false) {el('toast').textContent = message; el('toast').hidden = false; el('toast').classList.toggle('error', error); clearTimeout(toastTimer); toastTimer = setTimeout(() => el('toast').hidden = true, 5000);}
+  function toast(message: string, error = false) {el('toast').textContent = t(message); el('toast').hidden = false; el('toast').classList.toggle('error', error); clearTimeout(toastTimer); toastTimer = setTimeout(() => el('toast').hidden = true, 5000);}
   async function api(path: string, body?: unknown) {
     const response = await fetch('/api/' + path, {method: body === undefined ? 'GET' : 'POST', headers: {'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json'}, body: body === undefined ? undefined : JSON.stringify(body)});
     if (!response.ok) {
       if (response.status === 401) throw new Error('Токен не принят. Выйдите из панели и подключитесь заново.');
       if (response.status === 404 && path === 'desktop/personal') throw new Error('Запущен старый сервер. Завершите LyricFlow через трей и запустите Start-LyricFlow.cmd заново.');
       const body = await response.json().catch(() => null);
-      throw new Error(typeof body?.detail === 'string' ? body.detail : `Не удалось выполнить действие (ошибка ${response.status}).`);
+      throw new Error(typeof body?.detail === 'string' ? t(body.detail) : t('Не удалось выполнить действие (ошибка {status}).').replace('{status}',String(response.status)));
     }
     return response.json();
   }
   const guarded = (fn: () => Promise<unknown>) => () => fn().catch(error => toast(error.message, true));
   function field(group: string, key: keyof Settings, label: string, type = 'number', min?: number, max?: number, step = 1, options?: string[]) {
     const wrapper = document.createElement('label'); wrapper.className = 'setting-field';
-    const title = document.createElement('span'); title.textContent = label; wrapper.append(title);
+    const title = document.createElement('span'); title.textContent = t(label); wrapper.append(title);
     const input = options ? document.createElement('select') : document.createElement('input');
     input.name = key;
     if (input instanceof HTMLInputElement) {input.type = type; if (min !== undefined) input.min = String(min); if (max !== undefined) input.max = String(max); input.step = String(step);}
-    options?.forEach(value => {const option = document.createElement('option'); option.value = value; option.textContent = value; input.append(option);});
+    options?.forEach(value => {const option = document.createElement('option'); option.value = value; option.textContent = t(value); input.append(option);});
     wrapper.append(input); el(group + '-fields').append(wrapper);
   }
   field('appearance','font_family','Шрифт','text'); field('appearance','font_size','Размер шрифта, px','number',12,160);
@@ -106,6 +114,31 @@ export function mountDashboard(root: HTMLElement, token: string) {
   field('overlay','position_x','Положение X, %','number',0,100); field('overlay','position_y','Положение Y, %','number',0,100);
   field('system','start_with_windows','Запускать с Windows','checkbox'); field('system','minimize_to_tray','Сворачивать в трей','checkbox');
   field('system','launch_overlay','Открывать окно оверлея при запуске','checkbox'); field('system','lan_binding','Доступ из локальной сети (после перезапуска)','checkbox');
+  function renderLanguage(language: Language) {
+    setLanguage(language);translateUI(root);
+    root.querySelectorAll<HTMLButtonElement>('[data-language]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.language===language)));
+    const active=root.querySelector('.nav.active span');
+    if(active)el('page-title').textContent=active.textContent;
+    if(lastConnection==='connected')checkServer().catch(()=>{});
+  }
+  renderLanguage(getLanguage());
+  root.querySelectorAll<HTMLButtonElement>('[data-language]').forEach(button=>button.onclick=guarded(async()=>{
+    const language=button.dataset.language as Language;
+    await api('settings/language',{language});renderLanguage(language);
+  }));
+  el('reset-appearance').onclick=guarded(async()=>{
+    const button=el<HTMLButtonElement>('reset-appearance');button.disabled=true;resettingAppearance=true;
+    try {
+      const defaults=await api('settings/appearance/reset',{});settings=defaults;
+      root.querySelectorAll<HTMLInputElement|HTMLSelectElement>('#appearance-fields [name]').forEach(input=>{
+        const value=defaults[input.name];
+        if(input instanceof HTMLInputElement && input.type==='checkbox')input.checked=value;
+        else input.value=String(value);
+      });
+      toast('Оформление сброшено');
+      root.querySelectorAll<HTMLElement>('[data-mode]').forEach(button=>button.classList.toggle('selected',button.dataset.mode===defaults.mode));
+    } finally {button.disabled=false;resettingAppearance=false;}
+  });
   function fillSettings(s: Settings) {
     settings = s;
     root.querySelectorAll<HTMLInputElement|HTMLSelectElement>('[name]').forEach(input => {
@@ -168,27 +201,27 @@ export function mountDashboard(root: HTMLElement, token: string) {
   async function sources() {
     const list = await api('sources'); const select = el<HTMLSelectElement>('source');
     const chosen = state?.settings.selected_source || '';
-    select.replaceChildren(new Option('Авто · активная вкладка браузера', ''));
+    select.replaceChildren(new Option(t('Авто · активная вкладка браузера'), ''));
     for (const source of list) select.append(new Option(`${source.playing ? '▶' : 'Ⅱ'} ${source.name} · ${source.track.title || 'Unknown Track'}`, source.id));
-    if (chosen && !list.some((source: {id: string}) => source.id === chosen)) select.append(new Option('Выбранная вкладка отключена', chosen));
+    if (chosen && !list.some((source: {id: string}) => source.id === chosen)) select.append(new Option(t('Выбранная вкладка отключена'), chosen));
     select.value = chosen;
   }
   el('search-button').onclick = guarded(async () => {
     if (searching) return; searching = true;
-    const button = el<HTMLButtonElement>('search-button'); button.disabled = true; button.textContent = 'Поиск…';
+    const button = el<HTMLButtonElement>('search-button'); button.disabled = true; button.textContent = t('Поиск…');
     const current = state?.track; const identity = state?.track_identity || '';
     try {
       const results = await api('lyrics/search', {title: el<HTMLInputElement>('search-title').value, artist: el<HTMLInputElement>('search-artist').value, duration: current?.duration || 0});
       el('search-results').replaceChildren();
-      if (!results.length) el('search-results').textContent = 'Результатов нет. Уточните название или импортируйте LRC.';
+      if (!results.length) el('search-results').textContent = t('Результатов нет. Уточните название или импортируйте LRC.');
       for (const result of results) {
         const row = document.createElement('button'); row.type = 'button'; row.className = 'search-result';
-        const delta = current?.duration && result.duration ? ` · Δ ${Math.abs(current.duration-result.duration).toFixed(1)} сек` : '';
-        row.textContent = `${result.artist} — ${result.title} · ${result.provider || 'LRCLIB'} · ${result.duration ? Math.round(result.duration)+' сек' : 'длительность неизвестна'}${delta} · ${result.synced ? 'LRC' : 'Обычный текст'}`;
+        const delta = current?.duration && result.duration ? ` · Δ ${Math.abs(current.duration-result.duration).toFixed(1)} ${t('сек')}` : '';
+        row.textContent = `${result.artist} — ${result.title} · ${result.provider || 'LRCLIB'} · ${result.duration ? Math.round(result.duration)+' '+t('сек') : t('длительность неизвестна')}${delta} · ${result.synced ? 'LRC' : t('Обычный текст')}`;
         row.onclick = guarded(async () => {await api('lyrics/apply', {record_id: result.id, track_identity: identity}); toast('Текст выбран');});
         el('search-results').append(row);
       }
-    } finally {searching = false; button.disabled = false; button.textContent = 'Найти';}
+    } finally {searching = false; button.disabled = false; button.textContent = t('Найти');}
   });
   el<HTMLInputElement>('import-file').onchange = guarded(async () => {
     const file = el<HTMLInputElement>('import-file').files?.[0]; if (!file) return;
@@ -200,22 +233,26 @@ export function mountDashboard(root: HTMLElement, token: string) {
   const time = (value: number) => `${Math.floor(value / 60)}:${String(Math.floor(value % 60)).padStart(2, '0')}`;
   connect('control', token, event => {
     state = event.state;
-    if (!settings || event.type === 'settings_changed' || event.type === 'state') fillSettings(state.settings);
-    el('track-title').textContent = state.track?.title || 'Ожидание музыки';
-    el('track-artist').textContent = state.track?.artist || 'Unknown Track';
+    const sameValues=settings && JSON.stringify({...settings,language:null})===JSON.stringify({...state.settings,language:null});
+    if (!settings || event.type === 'state' || (event.type === 'settings_changed' && !sameValues && !resettingAppearance)) fillSettings(state.settings);
+    if(settings)settings={...settings,language:state.settings.language};
+    if(getLanguage()!==(state.settings.language || 'ru'))renderLanguage(state.settings.language || 'ru');
+    el('track-title').textContent = state.track?.title || t('Ожидание музыки');
+    el('track-artist').textContent = state.track?.artist || t('Unknown Track');
     el('position').textContent = time(state.position); el('duration').textContent = time(state.track?.duration || 0);
     el('progress-fill').style.width = `${Math.min(100, state.position / (state.track?.duration || 1) * 100)}%`;
-    el('playback-status').textContent = state.source_id ? state.playing ? '▶ Воспроизведение' : 'Ⅱ На паузе' : 'Нет активного источника';
+    el('playback-status').textContent = state.source_id ? state.playing ? '▶ '+t('Воспроизведение') : 'Ⅱ '+t('На паузе') : t('Нет активного источника');
     const presentation = lyricsPresentation(state);
-    el('lyrics-status').textContent = presentation.status;
-    el('source-check').textContent = [state.source_note, state.lyrics.metadata?.catalog_check, state.lyrics.metadata?.duration_delta ? `Расхождение длительности: ${state.lyrics.metadata.duration_delta} сек` : ''].filter(Boolean).join(' · ');
-    el('plain-lyrics').textContent = state.lyrics.plain || 'Обычный текст отсутствует.';
+    el('lyrics-status').textContent = t(presentation.status);
+    el('source-check').textContent = [diagnostic(state.source_note || ''), diagnostic(state.lyrics.metadata?.catalog_check || ''), state.lyrics.metadata?.duration_delta ? `${t('Расхождение длительности:')} ${state.lyrics.metadata.duration_delta} ${t('сек')}` : ''].filter(Boolean).join(' · ');
+    el('plain-lyrics').textContent = state.lyrics.plain || t('Обычный текст отсутствует.');
     el('preview-empty').hidden = presentation.hidden;
-    previewTitle.textContent = presentation.title;
-    previewDescription.textContent = presentation.description;
+    previewTitle.textContent = t(presentation.title);
+    previewDescription.textContent = t(presentation.description);
     el('preview-action').hidden = !presentation.action;
     el('preview-action').textContent = presentation.action === 'source' ? 'Включить автовыбор' : presentation.action === 'text' ? 'Открыть текст' : 'Найти текст';
     el('preview-import').hidden = !presentation.action || presentation.action === 'source';
+    for(const id of ['playback-status','preview-action','search-button'])translateUI(el(id));
     if (performance.now() - lastSources > 2500 || ['source_changed','track_changed','state'].includes(event.type)) {lastSources = performance.now(); sources().catch(() => {});}
   }, status => {
     if (status === 'connected' && lastConnection !== 'connected') checkServer().catch(error => toast(error.message,true));
@@ -223,16 +260,17 @@ export function mountDashboard(root: HTMLElement, token: string) {
     lastConnection = status;
     el('connection').textContent = {connected: 'Движок подключён', disconnected: 'Переподключение…', unauthorized: 'Неверный токен'}[status] || status;
     el('connection-dot').classList.toggle('offline', status !== 'connected');
+    translateUI(el('connection'));
   });
   api('status').then(data => {
     overlayToken = data.overlay_token;
     el<HTMLAnchorElement>('open-overlay').href = overlayUrl(); el<HTMLInputElement>('overlay-url').value = overlayUrl();
     el<HTMLIFrameElement>('preview').src = overlayUrl(); el('windows-status').textContent = `Windows Media Session: ${data.windows_media}`;
     connect('audio', overlayToken, () => {}, status => {
-      if(status !== 'connected') {el('audio-status').textContent='Аудиоканал недоступен — запустите версию с эффектами';el('audio-meter-fill').style.width='0%';}
+      if(status !== 'connected') {el('audio-status').textContent=t('Аудиоканал недоступен — запустите версию с эффектами');el('audio-meter-fill').style.width='0%';}
     }, frame => {
       const messages = {disabled:'Эффекты выключены',waiting:'Ожидание воспроизведения',waiting_tab:'На вкладке с музыкой нажмите «Эффекты из этой вкладки» в расширении',starting:'Подключение к музыкальной вкладке…',capturing:'Звук музыкальной вкладки подключён',unavailable:'Звук вкладки недоступен',error:'Ошибка анализа звука — подключите вкладку заново',stalled:'Нет свежих данных звука — проверьте музыкальную вкладку'};
-      el('audio-status').textContent=messages[frame.status]+(frame.device ? ` · ${frame.device}` : '');
+      el('audio-status').textContent=t(messages[frame.status])+(frame.device ? ` · ${frame.device}` : '');
       el('audio-meter-fill').style.width=`${frame.available ? Math.round(frame.level*100) : 0}%`;
     });
   }).catch(error => toast(error.message, true));

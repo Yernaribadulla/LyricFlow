@@ -55,6 +55,7 @@ class BrowserEvent(Model):
 
 
 class Settings(Model):
+    language: Literal["ru", "en"] = "ru"
     mode: Literal["cinematic", "minimal", "karaoke", "compact"] = "cinematic"
     auto_karaoke: bool = False
     backing_vocals: Literal["subtle", "normal", "hide"] = "subtle"

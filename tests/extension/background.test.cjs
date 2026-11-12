@@ -25,7 +25,8 @@ async function bridge() {
   const settle=()=>new Promise(resolve=>setImmediate(resolve));await settle();
   const change=async token=>{local.token=token;for(const fn of chrome.storage.onChanged.listeners)fn({token:{newValue:token}},'local');await settle();};
   const message=(value,sender)=>{for(const fn of chrome.runtime.onMessage.listeners)fn(value,sender,()=>{});};
-  return {chrome,sockets,session,timers,settle,change,message};
+  const request=value=>new Promise(resolve=>{for(const fn of chrome.runtime.onMessage.listeners)fn(value,{url:chrome.runtime.getURL('options.html')},resolve);});
+  return {chrome,sockets,session,timers,settle,change,message,request};
 }
 
 test('late close from replaced socket cannot disconnect the new connection',async()=>{
@@ -53,4 +54,23 @@ test('audio samples are dropped during transport congestion and resume afterward
   const sender={url:b.chrome.runtime.getURL('offscreen.html')};
   socket.bufferedAmount=100000;b.message(sample,sender);assert.equal(socket.sent.length,1);
   socket.bufferedAmount=0;b.message(sample,sender);assert.equal(socket.sent.at(-1).type,'audio_sample');
+});
+
+test('capture is not started or stopped until server confirms metadata and selection',async()=>{
+  const b=await bridge();const socket=b.sockets[0];socket.open();let captures=0,stops=0;
+  b.chrome.tabs.query=async()=>[{id:7,url:'https://fixture.test/music'}];
+  b.chrome.offscreen={hasDocument:async()=>true};
+  b.chrome.tabCapture={getMediaStreamId:async()=>{captures++;return 'fixture-stream';}};
+  b.chrome.runtime.sendMessage=async message=>{if(message.type==='capture-stop')stops++;return {ok:true};};
+  for(const [registered,active,ok] of [[false,false,false],[true,false,false],[true,true,true]]) {
+    const before=captures;
+    const response=b.request({type:'capture-start'});await b.settle();
+    assert.equal(captures,before);assert.equal(stops,before);
+    const check=socket.sent.at(-1);assert.equal(check.type,'source_check');
+    socket.onmessage({data:JSON.stringify({type:'source_ready',request_id:check.request_id,registered,active})});
+    assert.equal((await response).ok,ok);
+    assert.equal(captures,before+(ok?1:0));
+  }
+  const interrupted=b.request({type:'capture-start'});await b.settle();
+  socket.onclose({code:1000});assert.equal((await interrupted).ok,false);
 });

@@ -3,6 +3,7 @@ export interface Line {time: number; end?: number|null; text: string; words: Wor
 export interface Lyrics {mode: 'synced'|'plain'|'unavailable'|'instrumental'; lines: Line[]; plain: string; provider: string; metadata?: Record<string,string>}
 export interface Track {title: string; artist: string; album: string; duration: number; media_id: string}
 export interface Settings {
+  language: 'ru'|'en';
   auto_karaoke: boolean; backing_vocals: 'subtle'|'normal'|'hide'; show_lyrics_status: boolean; show_intro: boolean; show_music_gaps: boolean;
   compare_sources: boolean; compare_catalogs: boolean; duration_filter: boolean; duration_tolerance_seconds: number;
   mode: 'cinematic'|'minimal'|'karaoke'|'compact'; font_family: string; font_size: number; font_weight: number;

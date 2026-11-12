@@ -1,4 +1,5 @@
 import type {Line, Settings, State} from './types';
+import {t} from './i18n';
 
 export function effectiveMode(settings: Settings, lines: Line[]): Settings['mode'] {
   return settings.auto_karaoke && lines.some(line => line.words.length > 0) ? 'karaoke' : settings.mode;
@@ -10,7 +11,7 @@ export function instrumental(text: string): boolean {
 
 export function overlayScene(state: State, position: number, index: number, first: Line|null = state.lyrics.lines.find(item => item.text.trim() && !instrumental(item.text)) ?? null): {kind:'lyric'|'notice'|'empty'; text:string} {
   const s = state.settings;
-  const notice = (text: string) => ({kind:'notice' as const, text});
+  const notice = (text: string) => ({kind:'notice' as const, text:t(text,s.language || 'ru')});
   const empty = {kind:'empty' as const, text:''};
   if (!state.source_id || !state.track?.title) return empty;
   if (state.track.duration > 0 && position >= state.track.duration) return empty;

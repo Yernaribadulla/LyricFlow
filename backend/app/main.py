@@ -5,6 +5,7 @@ import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
 from queue import Full
+from time import monotonic
 from typing import Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, WebSocket, WebSocketDisconnect
@@ -40,6 +41,10 @@ class Selection(Model):
 
 class Offset(Model):
     offset_ms: int = Field(ge=-30000, le=30000)
+
+
+class Language(Model):
+    language: Literal["ru", "en"]
 
 
 class ApplyLyrics(Model):
@@ -149,6 +154,37 @@ def create_app(
         engine().update_settings(value)
         return value
 
+    @app.post("/api/settings/language", dependencies=protected)
+    async def set_language(value: Language):
+        engine().update_settings(engine().settings.model_copy(update={"language": value.language}))
+        return engine().settings
+
+    @app.post("/api/settings/appearance/reset", dependencies=protected)
+    async def reset_appearance():
+        defaults = Settings()
+        fields = {
+            "mode",
+            "font_family",
+            "font_size",
+            "font_weight",
+            "color",
+            "inactive_color",
+            "outline",
+            "shadow",
+            "glow",
+            "line_spacing",
+            "max_width",
+            "alignment",
+            "backing_vocals",
+            "animation_ms",
+            "intensity",
+        }
+        fields.update(key for key in Settings.model_fields if key.startswith("fx_"))
+        engine().update_settings(
+            engine().settings.model_copy(update={key: getattr(defaults, key) for key in fields})
+        )
+        return engine().settings
+
     @app.post("/api/playback/offset", dependencies=protected)
     async def offset(value: Offset):
         engine().update_settings(engine().settings.model_copy(update={"offset_ms": value.offset_ms}))
@@ -248,7 +284,7 @@ def create_app(
         if not await socket_auth(ws, role):
             return
         if role == "browser":
-            await ws.send_json({"type": "ready"})
+            await ws.send_json({"type": "ready", "language": engine().settings.language})
             try:
                 while True:
                     data = await asyncio.wait_for(ws.receive_json(), 35)
@@ -256,7 +292,24 @@ def create_app(
                         await ws.send_json({"type": "error", "message": "Expected an event object"})
                         continue
                     if data.get("type") == "ping":
-                        await ws.send_json({"type": "pong", "sent": data.get("sent")})
+                        await ws.send_json(
+                            {"type": "pong", "sent": data.get("sent"), "language": engine().settings.language}
+                        )
+                        continue
+                    if data.get("type") == "source_check":
+                        source_id = data.get("source_id")
+                        source = engine().sources.get(source_id) if isinstance(source_id, str) else None
+                        registered = bool(
+                            source and source.event.kind == "browser" and monotonic() - source.seen < 5
+                        )
+                        await ws.send_json(
+                            {
+                                "type": "source_ready",
+                                "request_id": data.get("request_id"),
+                                "registered": registered,
+                                "active": registered and engine().active == data.get("source_id"),
+                            }
+                        )
                         continue
                     try:
                         if data.get("type") == "audio_sample":

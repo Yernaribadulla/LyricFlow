@@ -110,6 +110,7 @@ def qt_app(server, store: Storage, base: str, smoke_seconds: float = 0) -> int:
             from desktop.personal import PersonalOverlay
 
             personal = PersonalOverlay(f"{base}/overlay?personal=1#token={store.overlay_token}", show_studio)
+        personal.set_language(store.settings().language)
         personal.show()
         personal.raise_()
 
@@ -133,6 +134,8 @@ def qt_app(server, store: Storage, base: str, smoke_seconds: float = 0) -> int:
     def capture(chroma=False):
         settings = store.settings()
         overlay = QWebEngineView()
+        overlay.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
+        overlay.destroyed.connect(lambda: captures.remove(overlay) if overlay in captures else None)
         overlay.setWindowTitle("LyricFlow Chroma" if chroma else "LyricFlow Transparent")
         overlay.resize(settings.width, settings.height)
         overlay.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, not chroma)
@@ -153,12 +156,13 @@ def qt_app(server, store: Storage, base: str, smoke_seconds: float = 0) -> int:
     tray = QSystemTrayIcon(icon, app)
     tray.setToolTip("LyricFlow")
     menu = QMenu()
+    translated_actions = []
     for title, callback in [
         ("Open studio", lambda: (window.showNormal(), window.raise_(), window.activateWindow())),
         ("Transparent capture window", lambda: capture(False)),
         ("Personal overlay / Оверлей для себя", show_personal),
         ("Chroma capture window", lambda: capture(True)),
-        ("Close capture windows", lambda: [w.close() for w in captures]),
+        ("Close capture windows", lambda: [w.close() for w in captures.copy()]),
         (
             "Copy browser-source URL",
             lambda: app.clipboard().setText(f"{base}/overlay.html#token={store.overlay_token}"),
@@ -168,6 +172,7 @@ def qt_app(server, store: Storage, base: str, smoke_seconds: float = 0) -> int:
         action = QAction(title, menu)
         action.triggered.connect(callback)
         menu.addAction(action)
+        translated_actions.append((action, title))
     tray.setContextMenu(menu)
     tray.activated.connect(
         lambda reason: window.showNormal() if reason == QSystemTrayIcon.ActivationReason.DoubleClick else None
@@ -175,10 +180,20 @@ def qt_app(server, store: Storage, base: str, smoke_seconds: float = 0) -> int:
     tray.show()
     window.show()
     previous_startup = None
+    previous_language = None
 
     def apply_system_settings():
-        nonlocal previous_startup
-        current = store.settings().start_with_windows
+        nonlocal previous_startup, previous_language
+        settings = store.settings()
+        if settings.language != previous_language:
+            from desktop.i18n import translate
+
+            previous_language = settings.language
+            for action, title in translated_actions:
+                action.setText(translate(title, settings.language))
+            if personal:
+                personal.set_language(settings.language)
+        current = settings.start_with_windows
         if current != previous_startup:
             try:
                 set_startup(current)
@@ -199,7 +214,7 @@ def qt_app(server, store: Storage, base: str, smoke_seconds: float = 0) -> int:
     if personal:
         personal.close()
     tray.hide()
-    for overlay in captures:
+    for overlay in captures.copy():
         overlay.close()
     server.should_exit = True
     return code

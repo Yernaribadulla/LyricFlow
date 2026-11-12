@@ -61,7 +61,7 @@ def test_intro_gaps_backing_and_automatic_karaoke(backend, overlay_path):  # noq
         try:
             page = browser.new_page()
             page.goto(BASE + overlay_path + "#token=" + backend["overlay"])
-            expect(page.locator(".overlay-notice")).to_have_text("music's coming...")
+            expect(page.locator(".overlay-notice")).to_have_text("Скоро начнётся вокал…")
             expect(page.locator(".lyric-stage")).to_have_attribute("data-mode", "karaoke")
             bridge.send(json.dumps({**event, "type": "seeked", "position": 6.5}))
             expect(page.locator(".current")).to_be_visible()

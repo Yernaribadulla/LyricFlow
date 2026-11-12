@@ -41,7 +41,7 @@ def test_effects_follow_audio_and_stop_when_stale_or_paused(backend):  # noqa: F
             client.post("/fixture/audio", json=frame).raise_for_status()
             expect(page.locator(".beat-canvas")).to_have_attribute("data-active", "true")
             client.post("/fixture/audio", json={**frame, "beat": 1}).raise_for_status()
-            page.wait_for_function("Number(document.querySelector('.beat-canvas').dataset.particles)>0")
+            page.wait_for_function("() => Number(document.querySelector('.beat-canvas').dataset.particles)>0")
             assert "scale(1.0000)" not in page.locator(".lyric-stage").get_attribute("style")
             assert (
                 page.locator("body").evaluate("(el)=>getComputedStyle(el).backgroundColor")

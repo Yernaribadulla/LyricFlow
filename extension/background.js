@@ -2,6 +2,20 @@ let socket = null, ready = false, reconnectTimer = null, delay = 500, config = {
 let sessionId = '';
 let captureBusy = false;
 const pending = new Map();
+const sourceChecks = new Map();
+function cancelSourceChecks() {
+  for(const check of sourceChecks.values()) {clearTimeout(check.timer);check.reject(new Error('Соединение прервано. Подключите расширение заново.'));}
+  sourceChecks.clear();
+}
+function checkSource(sourceId) {
+  return new Promise((resolve,reject)=>{
+    const id=crypto.randomUUID();
+    const timer=setTimeout(()=>{sourceChecks.delete(id);reject(new Error('Приложение не подтвердило вкладку. Обновите и перезапустите LyricFlow.'));},5000);
+    sourceChecks.set(id,{resolve,reject,timer});
+    try {socket.send(JSON.stringify({type:'source_check',source_id:sourceId,request_id:id}));}
+    catch(error) {clearTimeout(timer);sourceChecks.delete(id);reject(error);}
+  });
+}
 let epoch = 0, connectionStatus = 'disconnected', lastReceived = 0;
 function reportConnection(status) {
   connectionStatus=status;
@@ -10,6 +24,7 @@ function reportConnection(status) {
   if(status==='connected') chrome.action.setBadgeBackgroundColor({color:'#7958ed'});
 }
 function reconnect() {
+  cancelSourceChecks();
   epoch++; connecting=false; ready=false; clearTimeout(reconnectTimer);
   const previous=socket;socket=null;previous?.close();
   return connect();
@@ -42,6 +57,15 @@ async function connect() {
     if(socket!==current)return;
     lastReceived=Date.now();
     const message = JSON.parse(event.data);
+    if(['ready','pong'].includes(message.type) && ['ru','en'].includes(message.language) && config.language!==message.language) {
+      config.language=message.language;
+      chrome.storage.session.set({language:message.language}).catch(()=>{});
+    }
+    if(message.type==='source_ready') {
+      const check=sourceChecks.get(message.request_id);
+      if(check) {clearTimeout(check.timer);sourceChecks.delete(message.request_id);check.resolve(message);}
+      return;
+    }
     if (message.type === 'ready') {
       clearTimeout(handshake);
       ready = true; delay = 500;
@@ -57,6 +81,7 @@ async function connect() {
     clearTimeout(handshake);
     if(socket!==current)return;
     ready = false; socket = null;
+    cancelSourceChecks();
     reportConnection(event.code===4401?'unauthorized':'disconnected');
     clearTimeout(reconnectTimer);
     if(event.code===4401)return;
@@ -87,10 +112,13 @@ async function captureMusic() {
     if(!ready || !sessionId) throw new Error('Сначала подключите расширение к LyricFlow.');
     const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
     if(!tab?.id || !/^https?:/.test(tab.url || '')) throw new Error('Откройте меню расширения на вкладке с музыкой.');
+    const sourceId=`${config.clientId}:${sessionId}:${tab.id}:0`;
+    const source=await checkSource(sourceId);
+    if(!source.registered) throw new Error('Вкладка не передаёт данные о музыке. Обновите её через F5, запустите песню и повторите подключение эффектов.');
+    if(!source.active) throw new Error('В LyricFlow выбран другой источник. Включите автовыбор или выберите эту музыкальную вкладку.');
     if(!await chrome.offscreen.hasDocument()) await chrome.offscreen.createDocument({url:'offscreen.html',reasons:['USER_MEDIA'],justification:'Analyse only the selected music tab and preserve its audible playback.'});
     await chrome.runtime.sendMessage({target:'offscreen',type:'capture-stop'});
     const streamId=await chrome.tabCapture.getMediaStreamId({targetTabId:tab.id});
-    const sourceId=`${config.clientId}:${sessionId}:${tab.id}:0`;
     const result=await chrome.runtime.sendMessage({target:'offscreen',type:'capture-start',streamId,sourceId,muted:!!tab.mutedInfo?.muted});
     if(!result?.ok) throw new Error(result?.error || 'Не удалось получить звук вкладки.');
     await chrome.storage.session.set({capturedSource:sourceId,capturedTab:tab.id,captureStatus:'Музыкальная вкладка подключена'});

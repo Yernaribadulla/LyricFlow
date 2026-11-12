@@ -8,6 +8,9 @@
     const key = [track.media_id, track.title, track.artist].join('|');
     if (key !== identity) { type = 'track_changed'; identity = key; }
     const now = Date.now() / 1000;
+    // A loading stall can occur while buffered audio keeps playing. Recover from
+    // a missed `playing` event when the media clock demonstrably advances.
+    if (type === 'checkpoint' && stalled && !current.paused && !current.ended && current.readyState >= 2 && current.currentTime > lastPosition + .01) stalled=false;
     const playing = !current.paused && !current.ended && !stalled && current.readyState >= 2;
     const position = Math.max(0, current.currentTime || 0);
     // Timers can be throttled in hidden tabs. Estimate a discontinuity on the next checkpoint.
@@ -20,9 +23,9 @@
     lastPosition = position; lastWall = now; lastPlaying = playing; lastRate = current.playbackRate || 1;
   }
   function onMedia(event) {
-    if (event.type === 'waiting' || event.type === 'stalled' || event.type === 'emptied') stalled = true;
+    if (event.type === 'waiting' || event.type === 'emptied') stalled = true;
     if (['playing', 'seeked', 'loadedmetadata'].includes(event.type)) stalled = false;
-    const mapping = {playing: 'play', loadedmetadata: 'checkpoint', stalled: 'waiting', emptied: 'waiting'};
+    const mapping = {playing: 'play', loadedmetadata: 'checkpoint', stalled: 'checkpoint', emptied: 'waiting'};
     emit(mapping[event.type] || event.type);
   }
   function discover() {

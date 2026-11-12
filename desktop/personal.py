@@ -70,6 +70,10 @@ class PersonalOverlay(QWidget):
         row.addWidget(close)
         self.size_grip = ResizeButton("↘ Размер", self.controls)
         row.addWidget(self.size_grip)
+        self.translated_buttons = [
+            (button, button.text(), button.toolTip())
+            for button in (self.move_grip, studio, close, self.size_grip)
+        ]
         # Stable geometry even while hidden, so approaching it reveals the menu again.
         self.controls.resize(410, 52)
         self.position_controls(self.height() - 64)
@@ -87,6 +91,13 @@ class PersonalOverlay(QWidget):
         self.layout_timer = QTimer(self)
         self.layout_timer.timeout.connect(self.follow_lyrics)
         self.layout_timer.start(250)
+
+    def set_language(self, language):
+        from desktop.i18n import translate
+
+        for button, text, tooltip in self.translated_buttons:
+            button.setText(translate(text, language))
+            button.setToolTip(translate(tooltip, language))
 
     def resizeEvent(self, event):
         # Reserve room below the web content for the native controls.

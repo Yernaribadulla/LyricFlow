@@ -9,7 +9,7 @@ const state: State = {source_id:'tab',track:{title:'Own song',duration:60,artist
 
 describe('stream overlay scenes',()=>{
   it('distinguishes intro, explicit gap, normal line and end',()=>{
-    expect(overlayScene(state,0,-1).text).toBe("music's coming...");
+    expect(overlayScene(state,0,-1).text).toBe("Скоро начнётся вокал…");
     expect(overlayScene(state,6,0).kind).toBe('lyric');
     expect(overlayScene(state,13,1).text).toBe('♫');
     expect(overlayScene(state,61,2).kind).toBe('empty');
@@ -23,7 +23,7 @@ describe('stream overlay scenes',()=>{
   it('uses independently switchable messages for plain, missing and errors',()=>{
     const missing={...state,lyrics:{...state.lyrics,mode:'unavailable' as const}};
     expect(overlayScene(missing,0,-1).text).toBe('Текст песни не найден');
-    expect(overlayScene({...missing,status:'Searching lyrics'},0,-1).text).toBe('Ищем текст…');
+    expect(overlayScene({...missing,status:'Searching lyrics',settings:{...settings,language:'en'}},0,-1).text).toBe('searching lyrics…');
     expect(overlayScene({...missing,settings:{...settings,show_lyrics_status:false}},0,-1).kind).toBe('empty');
     expect(overlayScene({...state,source_id:null},0,-1).kind).toBe('empty');
   });

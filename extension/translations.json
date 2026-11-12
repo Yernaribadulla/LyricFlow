@@ -1,0 +1,1066 @@
+{
+  "Студия": [
+    "Студия",
+    "Studio"
+  ],
+  "Оформление": [
+    "Оформление",
+    "Appearance"
+  ],
+  "Воспроизведение": [
+    "Воспроизведение",
+    "Playback"
+  ],
+  "Оверлей": [
+    "Оверлей",
+    "Overlay"
+  ],
+  "Система": [
+    "Система",
+    "System"
+  ],
+  "WORKSPACE": [
+    "РАБОЧАЯ ОБЛАСТЬ",
+    "WORKSPACE"
+  ],
+  "YOUR MUSIC, IN MOTION": [
+    "ТВОЯ МУЗЫКА В ДВИЖЕНИИ",
+    "YOUR MUSIC, IN MOTION"
+  ],
+  "LIVE PREVIEW": [
+    "ПРЕДПРОСМОТР",
+    "LIVE PREVIEW"
+  ],
+  "TRANSPARENT CANVAS": [
+    "ПРОЗРАЧНЫЙ ХОЛСТ",
+    "TRANSPARENT CANVAS"
+  ],
+  "READY TO GO LIVE?": [
+    "ГОТОВ К ЭФИРУ?",
+    "READY TO GO LIVE?"
+  ],
+  "Made for your next live moment.": [
+    "Для твоего следующего эфира.",
+    "Made for your next live moment."
+  ],
+  "Make it move": [
+    "В ритме музыки",
+    "Make it move"
+  ],
+  "Less is more": [
+    "Только главное",
+    "Less is more"
+  ],
+  "Sing along": [
+    "Пой вместе",
+    "Sing along"
+  ],
+  "Stay in frame": [
+    "В кадре",
+    "Stay in frame"
+  ],
+  "Cinematic": [
+    "Кинематографичный",
+    "Cinematic"
+  ],
+  "Minimal": [
+    "Минимализм",
+    "Minimal"
+  ],
+  "Karaoke": [
+    "Караоке",
+    "Karaoke"
+  ],
+  "Compact": [
+    "Компактный",
+    "Compact"
+  ],
+  "Подключение…": [
+    "Подключение…",
+    "Connecting…"
+  ],
+  "Открыть оверлей ↗": [
+    "Открыть оверлей ↗",
+    "Open overlay ↗"
+  ],
+  "Оверлей для себя": [
+    "Оверлей для себя",
+    "Personal overlay"
+  ],
+  "Предпросмотр прозрачного оверлея": [
+    "Предпросмотр прозрачного оверлея",
+    "Transparent overlay preview"
+  ],
+  "Включите свою музыку": [
+    "Включите свою музыку",
+    "Play your music"
+  ],
+  "Подключите расширение и запустите песню.": [
+    "Подключите расширение и запустите песню.",
+    "Connect the extension and play a song."
+  ],
+  "Синхронизированный текст появится здесь.": [
+    "Синхронизированный текст появится здесь.",
+    "Synchronized lyrics will appear here."
+  ],
+  "◉ Прозрачный фон": [
+    "◉ Прозрачный фон",
+    "◉ Transparent background"
+  ],
+  "Анимация следует за музыкой": [
+    "Анимация следует за музыкой",
+    "Animation follows your music"
+  ],
+  "СЕЙЧАС ИГРАЕТ": [
+    "СЕЙЧАС ИГРАЕТ",
+    "NOW PLAYING"
+  ],
+  "Ожидание музыки": [
+    "Ожидание музыки",
+    "Waiting for music"
+  ],
+  "Unknown Track": [
+    "Неизвестная композиция",
+    "Unknown Track"
+  ],
+  "Нет активного источника": [
+    "Нет активного источника",
+    "No active source"
+  ],
+  "Подключите браузер": [
+    "Подключите браузер",
+    "Connect your browser"
+  ],
+  "Стиль оверлея": [
+    "Стиль оверлея",
+    "Overlay style"
+  ],
+  "Выберите настроение": [
+    "Выберите настроение",
+    "Choose a mood"
+  ],
+  "Три строки, плавный переход": [
+    "Три строки, плавный переход",
+    "Three lines, smooth transitions"
+  ],
+  "Только главное": [
+    "Только главное",
+    "Just the essentials"
+  ],
+  "Подсветка по таймкодам": [
+    "Подсветка по таймкодам",
+    "Timed word highlighting"
+  ],
+  "Субтитры для стрима": [
+    "Субтитры для стрима",
+    "Subtitles for streaming"
+  ],
+  "Синхронизация": [
+    "Синхронизация",
+    "Synchronization"
+  ],
+  "Если слова опаздывают, увеличьте offset.": [
+    "Если слова опаздывают, увеличьте сдвиг.",
+    "If the lyrics are late, increase the offset."
+  ],
+  "Уменьшить сдвиг": [
+    "Уменьшить сдвиг",
+    "Decrease offset"
+  ],
+  "Увеличить сдвиг": [
+    "Увеличить сдвиг",
+    "Increase offset"
+  ],
+  "Шаг 100 мс · сохраняется автоматически": [
+    "Шаг 100 мс · сохраняется автоматически",
+    "100 ms steps · saved automatically"
+  ],
+  "Источник": [
+    "Источник",
+    "Source"
+  ],
+  "Автоматический выбор": [
+    "Автоматический выбор",
+    "Automatic selection"
+  ],
+  "Добавьте музыку в свой эфир": [
+    "Добавьте музыку в свой эфир",
+    "Bring music to your stream"
+  ],
+  "Скопируйте URL в Browser Source вашей программы трансляции.": [
+    "Скопируйте URL в браузерный источник программы трансляции.",
+    "Paste the URL into a browser source in your streaming app."
+  ],
+  "Копировать URL ↗": [
+    "Копировать URL ↗",
+    "Copy URL ↗"
+  ],
+  "Ваш визуальный почерк": [
+    "Ваш визуальный почерк",
+    "Your visual style"
+  ],
+  "Настройте типографику и движение. Изменения появятся в оверлее после сохранения.": [
+    "Настройте типографику и движение. Изменения появятся в оверлее после сохранения.",
+    "Adjust typography and motion. Save to apply changes to the overlay."
+  ],
+  "Поиск текста": [
+    "Поиск текста",
+    "Find lyrics"
+  ],
+  "При неточных метаданных выберите композицию самостоятельно.": [
+    "При неточных метаданных выберите композицию самостоятельно.",
+    "Choose the song manually if its metadata is inaccurate."
+  ],
+  "Название песни": [
+    "Название песни",
+    "Song title"
+  ],
+  "Исполнитель": [
+    "Исполнитель",
+    "Artist"
+  ],
+  "Найти": [
+    "Найти",
+    "Search"
+  ],
+  "Импорт .lrc или .txt": [
+    "Импорт .lrc или .txt",
+    "Import .lrc or .txt"
+  ],
+  "Обычный текст без синхронизации": [
+    "Обычный текст без синхронизации",
+    "Plain lyrics without timing"
+  ],
+  "Холст для трансляции": [
+    "Холст для трансляции",
+    "Streaming canvas"
+  ],
+  "Размеры браузерного источника в OBS должны совпадать с выбранным холстом.": [
+    "Размеры браузерного источника в OBS должны совпадать с выбранным холстом.",
+    "Match the OBS browser source dimensions to this canvas."
+  ],
+  "Подключение к эфиру": [
+    "Подключение к эфиру",
+    "Stream setup"
+  ],
+  "Расширение браузера": [
+    "Расширение браузера",
+    "Browser extension"
+  ],
+  "В Chrome / Edge откройте страницу расширений, включите режим разработчика и загрузите папку": [
+    "В Chrome / Edge откройте страницу расширений, включите режим разработчика и загрузите папку",
+    "In Chrome / Edge, open Extensions, enable Developer mode, and load the folder"
+  ],
+  ". Вставьте токен в настройки расширения и обновите музыкальные вкладки.": [
+    ". Вставьте токен в настройки расширения и обновите музыкальные вкладки.",
+    ". Paste the token into the extension settings, then reload your music tabs."
+  ],
+  "Копировать токен подключения": [
+    "Копировать токен подключения",
+    "Copy connection token"
+  ],
+  "Очистить кеш": [
+    "Очистить кеш",
+    "Clear cache"
+  ],
+  "Показать журнал": [
+    "Показать журнал",
+    "Show log"
+  ],
+  "Выйти из панели": [
+    "Выйти из панели",
+    "Sign out"
+  ],
+  "Настройки сохраняются на этом компьютере": [
+    "Настройки сохраняются на этом компьютере",
+    "Settings are saved on this computer"
+  ],
+  "Сохранить изменения": [
+    "Сохранить изменения",
+    "Save changes"
+  ],
+  "Сбросить оформление": [
+    "Сбросить оформление",
+    "Reset appearance"
+  ],
+  "Оформление сброшено": [
+    "Оформление сброшено",
+    "Appearance reset"
+  ],
+  "Шрифт": [
+    "Шрифт",
+    "Font"
+  ],
+  "Размер шрифта, px": [
+    "Размер шрифта, px",
+    "Font size, px"
+  ],
+  "Насыщенность": [
+    "Насыщенность",
+    "Font weight"
+  ],
+  "Цвет текста": [
+    "Цвет текста",
+    "Text color"
+  ],
+  "Неактивные строки": [
+    "Неактивные строки",
+    "Inactive lines"
+  ],
+  "Обводка, px": [
+    "Обводка, px",
+    "Outline, px"
+  ],
+  "Тень, px": [
+    "Тень, px",
+    "Shadow, px"
+  ],
+  "Свечение, px": [
+    "Свечение, px",
+    "Glow, px"
+  ],
+  "Межстрочный интервал": [
+    "Межстрочный интервал",
+    "Line spacing"
+  ],
+  "Максимальная ширина, px": [
+    "Максимальная ширина, px",
+    "Maximum width, px"
+  ],
+  "Выравнивание": [
+    "Выравнивание",
+    "Alignment"
+  ],
+  "Второй голос в скобках: subtle / normal / hide": [
+    "Второй голос в скобках",
+    "Backing vocals in parentheses"
+  ],
+  "left": [
+    "Слева",
+    "Left"
+  ],
+  "center": [
+    "По центру",
+    "Center"
+  ],
+  "right": [
+    "Справа",
+    "Right"
+  ],
+  "subtle": [
+    "Приглушённый",
+    "Subtle"
+  ],
+  "normal": [
+    "Обычный",
+    "Normal"
+  ],
+  "hide": [
+    "Скрыть",
+    "Hide"
+  ],
+  "Длительность анимации, мс": [
+    "Длительность анимации, мс",
+    "Animation duration, ms"
+  ],
+  "Интенсивность движения": [
+    "Интенсивность движения",
+    "Motion intensity"
+  ],
+  "Эффекты под бит": [
+    "Эффекты под бит",
+    "Beat effects"
+  ],
+  "Пульсация, свечение, волны и частицы реагируют только на выбранную вкладку с музыкой. Звуки игры, Discord и других вкладок не влияют на эффекты. Звук анализируется локально и не сохраняется.": [
+    "Пульсация, свечение, волны и частицы реагируют только на выбранную вкладку с музыкой. Звуки игры, Discord и других вкладок не влияют на эффекты. Звук анализируется локально и не сохраняется.",
+    "Pulse, glow, waves and particles react only to the selected music tab. Games, Discord and other tabs do not affect them. Audio is analyzed locally and is not saved."
+  ],
+  "Включите эффекты ниже и сохраните настройки. Затем на вкладке с музыкой откройте расширение LyricFlow и нажмите «Эффекты из этой вкладки». При паузе или потере связи анимация останавливается.": [
+    "Включите эффекты ниже и сохраните настройки. Затем на вкладке с музыкой откройте расширение LyricFlow и нажмите «Эффекты из этой вкладки». При паузе или потере связи анимация останавливается.",
+    "Enable effects below and save. On your music tab, open LyricFlow and click Effects from this tab. Animation stops when playback pauses or the connection is lost."
+  ],
+  "Включить эффекты под бит": [
+    "Включить эффекты под бит",
+    "Enable beat effects"
+  ],
+  "Пульсация текста": [
+    "Пульсация текста",
+    "Text pulse"
+  ],
+  "Свечение под бит": [
+    "Свечение под бит",
+    "Beat glow"
+  ],
+  "Световые волны": [
+    "Световые волны",
+    "Light waves"
+  ],
+  "Частицы": [
+    "Частицы",
+    "Particles"
+  ],
+  "Сила эффектов": [
+    "Сила эффектов",
+    "Effect intensity"
+  ],
+  "Чувствительность к ударам": [
+    "Чувствительность к ударам",
+    "Beat sensitivity"
+  ],
+  "Цвет эффектов": [
+    "Цвет эффектов",
+    "Effect color"
+  ],
+  "Световой ореол под бит": [
+    "Световой ореол под бит",
+    "Beat halo"
+  ],
+  "Лучи под бит": [
+    "Лучи под бит",
+    "Beat rays"
+  ],
+  "Автоматически включать karaoke при разметке слов": [
+    "Автоматически включать караоке при разметке слов",
+    "Automatically use karaoke for word-timed lyrics"
+  ],
+  "Показывать в оверлее статус отсутствующего текста": [
+    "Показывать в оверлее статус отсутствующего текста",
+    "Show missing-lyrics status in the overlay"
+  ],
+  "Показывать music's coming... перед первой строкой": [
+    "Показывать ожидание вокала перед первой строкой",
+    "Show an intro message before the first line"
+  ],
+  "Значок музыки в отмеченных проигрышах": [
+    "Значок музыки в отмеченных проигрышах",
+    "Show a music symbol in marked instrumental breaks"
+  ],
+  "Сверять данные браузера и Windows": [
+    "Сверять данные браузера и Windows",
+    "Compare browser and Windows metadata"
+  ],
+  "Сравнивать тексты LRCLIB и lyrics.ovh": [
+    "Сравнивать тексты LRCLIB и lyrics.ovh",
+    "Compare LRCLIB and lyrics.ovh lyrics"
+  ],
+  "Фильтровать результаты по длительности": [
+    "Фильтровать результаты по длительности",
+    "Filter results by duration"
+  ],
+  "Допуск длительности, сек": [
+    "Допуск длительности, сек",
+    "Duration tolerance, sec"
+  ],
+  "Сдвиг текста, мс": [
+    "Сдвиг текста, мс",
+    "Lyrics offset, ms"
+  ],
+  "Компенсация задержки, мс": [
+    "Компенсация задержки, мс",
+    "Latency compensation, ms"
+  ],
+  "Автовыбор источника": [
+    "Автовыбор источника",
+    "Automatic source selection"
+  ],
+  "Скрывать при отсутствии текста": [
+    "Скрывать при отсутствии текста",
+    "Hide when lyrics are unavailable"
+  ],
+  "Скрывать на паузе": [
+    "Скрывать на паузе",
+    "Hide when paused"
+  ],
+  "Ширина холста": [
+    "Ширина холста",
+    "Canvas width"
+  ],
+  "Высота холста": [
+    "Высота холста",
+    "Canvas height"
+  ],
+  "Положение X, %": [
+    "Положение X, %",
+    "X position, %"
+  ],
+  "Положение Y, %": [
+    "Положение Y, %",
+    "Y position, %"
+  ],
+  "Запускать с Windows": [
+    "Запускать с Windows",
+    "Start with Windows"
+  ],
+  "Сворачивать в трей": [
+    "Сворачивать в трей",
+    "Minimize to tray"
+  ],
+  "Открывать окно оверлея при запуске": [
+    "Открывать окно оверлея при запуске",
+    "Open capture window on startup"
+  ],
+  "Доступ из локальной сети (после перезапуска)": [
+    "Доступ из локальной сети (после перезапуска)",
+    "Local network access (requires restart)"
+  ],
+  "Настройки сохранены": [
+    "Настройки сохранены",
+    "Settings saved"
+  ],
+  "Скопировано": [
+    "Скопировано",
+    "Copied"
+  ],
+  "Авто · активная вкладка браузера": [
+    "Авто · активная вкладка браузера",
+    "Auto · active browser tab"
+  ],
+  "Выбранная вкладка отключена": [
+    "Выбранная вкладка отключена",
+    "Selected tab is disconnected"
+  ],
+  "Поиск…": [
+    "Поиск…",
+    "Searching…"
+  ],
+  "Результатов нет. Уточните название или импортируйте LRC.": [
+    "Результатов нет. Уточните название или импортируйте LRC.",
+    "No results. Refine the title or import an LRC file."
+  ],
+  "Текст выбран": [
+    "Текст выбран",
+    "Lyrics selected"
+  ],
+  "Текст импортирован": [
+    "Текст импортирован",
+    "Lyrics imported"
+  ],
+  "Кеш очищен": [
+    "Кеш очищен",
+    "Cache cleared"
+  ],
+  "Обычный текст отсутствует.": [
+    "Обычный текст отсутствует.",
+    "No plain lyrics available."
+  ],
+  "Включить автовыбор": [
+    "Включить автовыбор",
+    "Enable automatic selection"
+  ],
+  "Открыть текст": [
+    "Открыть текст",
+    "Open lyrics"
+  ],
+  "Найти текст": [
+    "Найти текст",
+    "Find lyrics"
+  ],
+  "Движок подключён": [
+    "Движок подключён",
+    "Engine connected"
+  ],
+  "Переподключение…": [
+    "Переподключение…",
+    "Reconnecting…"
+  ],
+  "Неверный токен": [
+    "Неверный токен",
+    "Invalid token"
+  ],
+  "Эффекты выключены": [
+    "Эффекты выключены",
+    "Effects disabled"
+  ],
+  "Ожидание воспроизведения": [
+    "Ожидание воспроизведения",
+    "Waiting for playback"
+  ],
+  "Звук музыкальной вкладки подключён": [
+    "Звук музыкальной вкладки подключён",
+    "Music tab audio connected"
+  ],
+  "Звук вкладки недоступен": [
+    "Звук вкладки недоступен",
+    "Tab audio unavailable"
+  ],
+  "Подключение к музыкальной вкладке…": [
+    "Подключение к музыкальной вкладке…",
+    "Connecting to the music tab…"
+  ],
+  "На вкладке с музыкой нажмите «Эффекты из этой вкладки» в расширении": [
+    "На вкладке с музыкой нажмите «Эффекты из этой вкладки» в расширении",
+    "On your music tab, click Effects from this tab in the extension"
+  ],
+  "Ошибка анализа звука — подключите вкладку заново": [
+    "Ошибка анализа звука — подключите вкладку заново",
+    "Audio analysis failed — reconnect the tab"
+  ],
+  "Нет свежих данных звука — проверьте музыкальную вкладку": [
+    "Нет свежих данных звука — проверьте музыкальную вкладку",
+    "No recent audio data — check your music tab"
+  ],
+  "Аудиоканал недоступен — запустите версию с эффектами": [
+    "Аудиоканал недоступен — запустите версию с эффектами",
+    "Audio channel unavailable — update LyricFlow"
+  ],
+  "music's coming...": [
+    "Скоро начнётся вокал…",
+    "music's coming..."
+  ],
+  "Ищем текст…": [
+    "Ищем текст…",
+    "searching lyrics…"
+  ],
+  "Текст временно недоступен": [
+    "Текст временно недоступен",
+    "Lyrics temporarily unavailable"
+  ],
+  "Текст без синхронизации": [
+    "Текст без синхронизации",
+    "Lyrics without timing"
+  ],
+  "Текст песни не найден": [
+    "Текст песни не найден",
+    "Lyrics not found"
+  ],
+  "Музыкальный проигрыш": [
+    "Музыкальный проигрыш",
+    "Instrumental break"
+  ],
+  "⠿ Переместить": [
+    "⠿ Переместить",
+    "⠿ Move"
+  ],
+  "× Закрыть": [
+    "× Закрыть",
+    "× Close"
+  ],
+  "↘ Размер": [
+    "↘ Размер",
+    "↘ Resize"
+  ],
+  "Потяните: переместить текст, в том числе к краю экрана": [
+    "Потяните: переместить текст, в том числе к краю экрана",
+    "Drag to move lyrics, including beyond screen edges"
+  ],
+  "Потяните: изменить размер окна и текста": [
+    "Потяните: изменить размер окна и текста",
+    "Drag to resize the window and lyrics"
+  ],
+  "Кнопки под текстом появятся при наведении. Потяните «Размер», чтобы увеличить или уменьшить окно и текст.": [
+    "Кнопки под текстом появятся при наведении. Потяните «Размер», чтобы увеличить или уменьшить окно и текст.",
+    "Hover below the lyrics to show controls. Drag Resize to change the window and text size."
+  ],
+  "LyricFlow · подключение к серверу…": [
+    "LyricFlow · подключение к серверу…",
+    "LyricFlow · connecting to server…"
+  ],
+  "LyricFlow · ожидание музыки": [
+    "LyricFlow · ожидание музыки",
+    "LyricFlow · waiting for music"
+  ],
+  "LyricFlow · ждём данные музыкальной вкладки": [
+    "LyricFlow · ждём данные музыкальной вкладки",
+    "LyricFlow · waiting for music tab data"
+  ],
+  "LyricFlow · на паузе": [
+    "LyricFlow · на паузе",
+    "LyricFlow · paused"
+  ],
+  "LyricFlow · песня завершилась": [
+    "LyricFlow · песня завершилась",
+    "LyricFlow · song ended"
+  ],
+  "Локальный токен": [
+    "Локальный токен",
+    "Local token"
+  ],
+  "Порт": [
+    "Порт",
+    "Port"
+  ],
+  "Подключить": [
+    "Подключить",
+    "Connect"
+  ],
+  "Эффекты только из музыки": [
+    "Эффекты только из музыки",
+    "Music-only effects"
+  ],
+  "Один раз подключите расширение к приложению. Скопируйте локальный токен из панели LyricFlow.": [
+    "Один раз подключите расширение к приложению. Скопируйте локальный токен из панели LyricFlow.",
+    "Connect the extension once. Copy the local connection token from the LyricFlow dashboard."
+  ],
+  "Откройте это меню на вкладке с музыкой. Звук игры и других вкладок не захватывается.": [
+    "Откройте это меню на вкладке с музыкой. Звук игры и других вкладок не захватывается.",
+    "Open this menu on your music tab. Game audio and other tabs are not captured."
+  ],
+  "Эффекты из этой вкладки": [
+    "Эффекты из этой вкладки",
+    "Effects from this tab"
+  ],
+  "Остановить захват": [
+    "Остановить захват",
+    "Stop capture"
+  ],
+  "Подключено к LyricFlow.": [
+    "Подключено к LyricFlow.",
+    "Connected to LyricFlow."
+  ],
+  "Проверяем подключение…": [
+    "Проверяем подключение…",
+    "Checking connection…"
+  ],
+  "Вставьте токен из раздела «Система» приложения LyricFlow.": [
+    "Вставьте токен из раздела «Система» приложения LyricFlow.",
+    "Paste the connection token from System in LyricFlow."
+  ],
+  "Неверный токен. Скопируйте токен подключения из раздела «Система» LyricFlow — не токен из ссылки оверлея.": [
+    "Неверный токен. Скопируйте токен подключения из раздела «Система» LyricFlow — не токен из ссылки оверлея.",
+    "Invalid token. Copy the connection token from System in LyricFlow, not the token in the overlay URL."
+  ],
+  "Нет соединения с LyricFlow. Проверьте, запущено ли приложение и указан ли порт 8765.": [
+    "Нет соединения с LyricFlow. Проверьте, запущено ли приложение и указан ли порт 8765.",
+    "Cannot connect to LyricFlow. Check that the app is running and the port is 8765."
+  ],
+  "Фоновая часть расширения не обновилась или не запущена. Откройте chrome://extensions и нажмите ↻ на карточке LyricFlow, затем обновите вкладку с музыкой.": [
+    "Фоновая часть расширения не обновилась или не запущена. Откройте chrome://extensions и нажмите ↻ на карточке LyricFlow, затем обновите вкладку с музыкой.",
+    "The extension background is outdated or not running. Open chrome://extensions, reload LyricFlow with ↻, then reload your music tab."
+  ],
+  "Музыкальная вкладка подключена. Звук продолжает играть.": [
+    "Музыкальная вкладка подключена. Звук продолжает играть.",
+    "Music tab connected. Audio continues playing."
+  ],
+  "Музыкальная вкладка подключена": [
+    "Музыкальная вкладка подключена",
+    "Music tab connected"
+  ],
+  "Захват остановлен": [
+    "Захват остановлен",
+    "Capture stopped"
+  ],
+  "Захват остановлен.": [
+    "Захват остановлен.",
+    "Capture stopped."
+  ],
+  "Вкладка ещё не выбрана.": [
+    "Вкладка ещё не выбрана.",
+    "No tab selected yet."
+  ],
+  "Обновите расширение и попробуйте снова.": [
+    "Обновите расширение и попробуйте снова.",
+    "Reload the extension and try again."
+  ],
+  "Вкладка не передаёт данные о музыке. Обновите её через F5, запустите песню и повторите подключение эффектов.": [
+    "Вкладка не передаёт данные о музыке. Обновите её через F5, запустите песню и повторите подключение эффектов.",
+    "The tab is not sending music metadata. Reload it with F5, play a song, and reconnect effects."
+  ],
+  "В LyricFlow выбран другой источник. Включите автовыбор или выберите эту музыкальную вкладку.": [
+    "В LyricFlow выбран другой источник. Включите автовыбор или выберите эту музыкальную вкладку.",
+    "A different source is selected in LyricFlow. Enable automatic selection or select this music tab."
+  ],
+  "Приложение не подтвердило вкладку. Обновите и перезапустите LyricFlow.": [
+    "Приложение не подтвердило вкладку. Обновите и перезапустите LyricFlow.",
+    "The app did not confirm the tab. Update and restart LyricFlow."
+  ],
+  "Соединение прервано. Подключите расширение заново.": [
+    "Соединение прервано. Подключите расширение заново.",
+    "Connection lost. Reconnect the extension."
+  ],
+  "Откройте меню расширения на вкладке с музыкой.": [
+    "Откройте меню расширения на вкладке с музыкой.",
+    "Open the extension on your music tab."
+  ],
+  "Сначала подключите расширение к LyricFlow.": [
+    "Сначала подключите расширение к LyricFlow.",
+    "Connect the extension to LyricFlow first."
+  ],
+  "Подключение уже выполняется.": [
+    "Подключение уже выполняется.",
+    "Connection is already in progress."
+  ],
+  "Дождитесь завершения подключения вкладки.": [
+    "Дождитесь завершения подключения вкладки.",
+    "Wait for the tab connection to finish."
+  ],
+  "Не удалось получить звук вкладки.": [
+    "Не удалось получить звук вкладки.",
+    "Could not capture tab audio."
+  ],
+  "Не удалось включить захват.": [
+    "Не удалось включить захват.",
+    "Could not start capture."
+  ],
+  "Музыка становится видимой.": [
+    "Музыка становится видимой.",
+    "Make your music visible."
+  ],
+  "Открыть панель": [
+    "Открыть панель",
+    "Open dashboard"
+  ],
+  "Неактивный текст": [
+    "Неактивный текст",
+    "Inactive text"
+  ],
+  "На паузе": [
+    "На паузе",
+    "Paused"
+  ],
+  "сек": [
+    "сек",
+    "sec"
+  ],
+  "длительность неизвестна": [
+    "длительность неизвестна",
+    "unknown duration"
+  ],
+  "Обычный текст": [
+    "Обычный текст",
+    "Plain lyrics"
+  ],
+  "Импорт LRC": [
+    "Импорт LRC",
+    "Import LRC"
+  ],
+  "неизвестной версии": [
+    "неизвестной версии",
+    "unknown version"
+  ],
+  "Для личного оверлея завершите сервер и запустите Start-LyricFlow.cmd без --headless.": [
+    "Для личного оверлея завершите сервер и запустите Start-LyricFlow.cmd без --headless.",
+    "For the personal overlay, stop the server and run Start-LyricFlow.cmd without --headless."
+  ],
+  "Личное окно открыто. Кнопки под текстом появятся при наведении.": [
+    "Личное окно открыто. Кнопки под текстом появятся при наведении.",
+    "Personal overlay opened. Hover below the lyrics to show controls."
+  ],
+  "Токен не принят. Выйдите из панели и подключитесь заново.": [
+    "Токен не принят. Выйдите из панели и подключитесь заново.",
+    "Token rejected. Sign out of the dashboard and connect again."
+  ],
+  "Запущен старый сервер. Завершите LyricFlow через трей и запустите Start-LyricFlow.cmd заново.": [
+    "Запущен старый сервер. Завершите LyricFlow через трей и запустите Start-LyricFlow.cmd заново.",
+    "An outdated server is running. Quit LyricFlow from the tray and run Start-LyricFlow.cmd again."
+  ],
+  "Файл слишком большой (максимум 500 КБ)": [
+    "Файл слишком большой (максимум 500 КБ)",
+    "File too large (500 KB maximum)"
+  ],
+  "Запустите Start-LyricFlow.cmd — панель подключится автоматически.": [
+    "Запустите Start-LyricFlow.cmd — панель подключится автоматически.",
+    "Run Start-LyricFlow.cmd to connect the dashboard automatically."
+  ],
+  "Либо скопируйте токен из %LOCALAPPDATA%\\LyricFlow\\token.txt.": [
+    "Либо скопируйте токен из %LOCALAPPDATA%\\LyricFlow\\token.txt.",
+    "Or copy the token from %LOCALAPPDATA%\\LyricFlow\\token.txt."
+  ],
+  "LOCAL ENGINE · подключение…": [
+    "LOCAL ENGINE · подключение…",
+    "LOCAL ENGINE · connecting…"
+  ],
+  "OBS: Источники → Браузер → URL, размер холста, 60 FPS.": [
+    "OBS: Источники → Браузер → URL, размер холста, 60 FPS.",
+    "OBS: Sources → Browser → URL, canvas dimensions, 60 FPS."
+  ],
+  "TikTok: используйте браузерный источник, если он доступен. Иначе запустите окно захвата через меню в трее. Для зелёного фона выберите Chroma window.": [
+    "TikTok: используйте браузерный источник, если он доступен. Иначе запустите окно захвата через меню в трее. Для зелёного фона выберите Chroma window.",
+    "TikTok: use a browser source if available. Otherwise open a capture window from the tray menu. Select Chroma capture window for a green background."
+  ],
+  "Автозапуск, трей и окно захвата обслуживает Windows launcher. LAN binding применяется после перезапуска; открывает доступ через локальную сеть.": [
+    "Автозапуск, трей и окно захвата обслуживает Windows launcher. LAN binding применяется после перезапуска; открывает доступ через локальную сеть.",
+    "The Windows launcher manages startup, the tray and capture windows. LAN access takes effect after restarting and allows connections from your local network."
+  ],
+  "Выбранная вкладка недоступна": [
+    "Выбранная вкладка недоступна",
+    "Selected tab unavailable"
+  ],
+  "Сохранённая вкладка закрыта или браузер был перезапущен. Включите автовыбор, чтобы подключить текущую музыку.": [
+    "Сохранённая вкладка закрыта или браузер был перезапущен. Включите автовыбор, чтобы подключить текущую музыку.",
+    "The saved tab was closed or the browser restarted. Enable automatic selection to connect your current music."
+  ],
+  "Ожидание выбранной вкладки": [
+    "Ожидание выбранной вкладки",
+    "Waiting for selected tab"
+  ],
+  "Определение музыки выключено": [
+    "Определение музыки выключено",
+    "Music detection disabled"
+  ],
+  "Включите автовыбор источника, чтобы подключить текущую музыку.": [
+    "Включите автовыбор источника, чтобы подключить текущую музыку.",
+    "Enable automatic source selection to connect your current music."
+  ],
+  "Автоопределение выключено": [
+    "Автоопределение выключено",
+    "Automatic detection disabled"
+  ],
+  "Запустите песню. Если она уже играет, обновите музыкальную вкладку и проверьте подключение расширения.": [
+    "Запустите песню. Если она уже играет, обновите музыкальную вкладку и проверьте подключение расширения.",
+    "Play a song. If it is already playing, reload the music tab and check the extension connection."
+  ],
+  "Не удалось определить песню": [
+    "Не удалось определить песню",
+    "Could not identify the song"
+  ],
+  "Источник подключён, но название недоступно. Укажите песню в ручном поиске или импортируйте LRC.": [
+    "Источник подключён, но название недоступно. Укажите песню в ручном поиске или импортируйте LRC.",
+    "The source is connected but the title is unavailable. Search manually or import an LRC file."
+  ],
+  "Название песни недоступно": [
+    "Название песни недоступно",
+    "Song title unavailable"
+  ],
+  "Ищем текст песни": [
+    "Ищем текст песни",
+    "Searching for lyrics"
+  ],
+  "Песня определена. Проверяем, есть ли текст с временными метками.": [
+    "Песня определена. Проверяем, есть ли текст с временными метками.",
+    "Song identified. Checking for timed lyrics."
+  ],
+  "Поиск текста…": [
+    "Поиск текста…",
+    "Searching for lyrics…"
+  ],
+  "Синхронизированный текст": [
+    "Синхронизированный текст",
+    "Synchronized lyrics"
+  ],
+  "Текст найден, но без таймкодов": [
+    "Текст найден, но без таймкодов",
+    "Lyrics found without timing"
+  ],
+  "Песня определена и подключение работает. Найденный текст не содержит времени строк, поэтому автоматический оверлей для этой версии недоступен. Откройте текст или импортируйте синхронизированный LRC.": [
+    "Песня определена и подключение работает. Найденный текст не содержит времени строк, поэтому автоматический оверлей для этой версии недоступен. Откройте текст или импортируйте синхронизированный LRC.",
+    "The song is identified and connected. These lyrics have no line timestamps, so an automatic overlay is unavailable for this version. Open the lyrics or import a synchronized LRC file."
+  ],
+  "Текст без таймкодов · автосинхронизация недоступна": [
+    "Текст без таймкодов · автосинхронизация недоступна",
+    "Untimed lyrics · automatic synchronization unavailable"
+  ],
+  "Инструментальная композиция": [
+    "Инструментальная композиция",
+    "Instrumental track"
+  ],
+  "Источник текстов пометил эту запись как инструментальную. При необходимости выберите другой результат или импортируйте LRC.": [
+    "Источник текстов пометил эту запись как инструментальную. При необходимости выберите другой результат или импортируйте LRC.",
+    "The lyrics provider marked this recording as instrumental. Choose another result or import an LRC file if needed."
+  ],
+  "Сервис текстов недоступен": [
+    "Сервис текстов недоступен",
+    "Lyrics service unavailable"
+  ],
+  "Песня определена, но получить текст сейчас не удалось. Попробуйте поиск позже или импортируйте LRC.": [
+    "Песня определена, но получить текст сейчас не удалось. Попробуйте поиск позже или импортируйте LRC.",
+    "Song identified, but lyrics could not be loaded. Try searching later or import an LRC file."
+  ],
+  "Ошибка загрузки текста": [
+    "Ошибка загрузки текста",
+    "Could not load lyrics"
+  ],
+  "Синхронизированный текст не найден": [
+    "Синхронизированный текст не найден",
+    "Synchronized lyrics not found"
+  ],
+  "Песня определена, но подходящего текста пока нет. Уточните название в поиске или импортируйте LRC с временными метками.": [
+    "Песня определена, но подходящего текста пока нет. Уточните название в поиске или импортируйте LRC с временными метками.",
+    "Song identified, but matching lyrics are unavailable. Refine the search title or import a timed LRC file."
+  ],
+  "Подходящий текст не найден": [
+    "Подходящий текст не найден",
+    "No matching lyrics"
+  ],
+  "Alt+Shift+L — начать захват музыкальной вкладки. В LyricFlow включите эффекты в «Оформлении». Аудио не сохраняется и не передаётся: отправляются только уровни громкости и баса. После обновления расширения обновите музыкальные вкладки.": [
+    "Alt+Shift+L — начать захват музыкальной вкладки. В LyricFlow включите эффекты в «Оформлении». Аудио не сохраняется и не передаётся: отправляются только уровни громкости и баса. После обновления расширения обновите музыкальные вкладки.",
+    "Alt+Shift+L starts music tab capture. Enable effects in Appearance in LyricFlow. Audio is never saved or transmitted: only volume and bass levels are sent. Reload music tabs after updating the extension."
+  ],
+  "Open studio": [
+    "Открыть студию",
+    "Open studio"
+  ],
+  "Transparent capture window": [
+    "Прозрачное окно захвата",
+    "Transparent capture window"
+  ],
+  "Personal overlay / Оверлей для себя": [
+    "Оверлей для себя",
+    "Personal overlay"
+  ],
+  "Chroma capture window": [
+    "Окно захвата с хромакеем",
+    "Chroma capture window"
+  ],
+  "Close capture windows": [
+    "Закрыть окна захвата",
+    "Close capture windows"
+  ],
+  "Copy browser-source URL": [
+    "Копировать ссылку оверлея",
+    "Copy browser-source URL"
+  ],
+  "Quit LyricFlow": [
+    "Выйти из LyricFlow",
+    "Quit LyricFlow"
+  ],
+  "Панель {ui} подключена к серверу {server}. Завершите LyricFlow через значок в трее и снова запустите Start-LyricFlow.cmd. Затем обновите эту страницу.": [
+    "Панель {ui} подключена к серверу {server}. Завершите LyricFlow через значок в трее и снова запустите Start-LyricFlow.cmd. Затем обновите эту страницу.",
+    "Dashboard {ui} is connected to server {server}. Quit LyricFlow from the tray, run Start-LyricFlow.cmd again, then reload this page."
+  ],
+  "Не удалось выполнить действие (ошибка {status}).": [
+    "Не удалось выполнить действие (ошибка {status}).",
+    "Action failed (error {status})."
+  ],
+  "Метаданные и позиция совпадают: {count} источника": [
+    "Метаданные и позиция совпадают: {count} источника",
+    "Metadata and position match across {count} sources"
+  ],
+  "несовпадающих с похожим названием: {count}": [
+    "несовпадающих с похожим названием: {count}",
+    "conflicting sources with similar titles: {count}"
+  ],
+  "Один подтверждённый источник": [
+    "Один подтверждённый источник",
+    "One confirmed source"
+  ],
+  "Недостаточно метаданных для второго каталога": [
+    "Недостаточно метаданных для второго каталога",
+    "Insufficient metadata for the second catalog"
+  ],
+  "Во втором каталоге текст не найден": [
+    "Во втором каталоге текст не найден",
+    "Lyrics not found in the second catalog"
+  ],
+  "Второй каталог временно недоступен": [
+    "Второй каталог временно недоступен",
+    "Second catalog temporarily unavailable"
+  ],
+  "Резервный текст без таймкодов; длительность не подтверждена": [
+    "Резервный текст без таймкодов; длительность не подтверждена",
+    "Fallback lyrics without timing; duration unconfirmed"
+  ],
+  "Резервный текст без таймкодов": [
+    "Резервный текст без таймкодов",
+    "Fallback lyrics without timing"
+  ],
+  "длительность не подтверждена": [
+    "длительность не подтверждена",
+    "duration unconfirmed"
+  ],
+  "Тексты LRCLIB и lyrics.ovh совпадают": [
+    "Тексты LRCLIB и lyrics.ovh совпадают",
+    "LRCLIB and lyrics.ovh lyrics match"
+  ],
+  "источники могут пересекаться": [
+    "источники могут пересекаться",
+    "the providers may share sources"
+  ],
+  "Каталоги возвращают разные тексты — проверьте версию песни": [
+    "Каталоги возвращают разные тексты — проверьте версию песни",
+    "Catalogs returned different lyrics — check the song version"
+  ],
+  "Расхождение длительности:": [
+    "Расхождение длительности:",
+    "Duration difference:"
+  ]
+}
