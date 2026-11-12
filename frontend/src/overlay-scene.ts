@@ -8,7 +8,7 @@ export function instrumental(text: string): boolean {
   return /^(?:[♪♫]+|[\[(]?(?:instrumental|interlude|intro|outro|инструментал|проигрыш)[\])]?)$/i.test(text.trim());
 }
 
-export function overlayScene(state: State, position: number, index: number): {kind:'lyric'|'notice'|'empty'; text:string} {
+export function overlayScene(state: State, position: number, index: number, first: Line|null = state.lyrics.lines.find(item => item.text.trim() && !instrumental(item.text)) ?? null): {kind:'lyric'|'notice'|'empty'; text:string} {
   const s = state.settings;
   const notice = (text: string) => ({kind:'notice' as const, text});
   const empty = {kind:'empty' as const, text:''};
@@ -16,7 +16,6 @@ export function overlayScene(state: State, position: number, index: number): {ki
   if (state.track.duration > 0 && position >= state.track.duration) return empty;
   if (state.lyrics.mode === 'synced') {
     const line = state.lyrics.lines[index];
-    const first = state.lyrics.lines.find(item => item.text.trim() && !instrumental(item.text));
     if (first && position < first.time) return s.show_intro ? notice("music's coming...") : empty;
     if (!line?.text.trim() || instrumental(line.text) || (line.end != null && position >= line.end)) {
       return s.show_music_gaps ? notice('♫') : empty;

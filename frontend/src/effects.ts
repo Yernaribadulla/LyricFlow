@@ -15,11 +15,13 @@ export class BeatEffects {
   private smoothImpulse = 0;
   private smoothEnergy = 0;
   private lastTime = 0;
+  private lastDraw = -Infinity;
   private particles: Particle[] = [];
   private rings: Ring[] = [];
   private width = 0; private height = 0;
   private active = false;
   private baseShadow = '';
+  private lastShadow = '';
   private edgeX!: CanvasGradient;
   private edgeY!: CanvasGradient;
 
@@ -29,9 +31,9 @@ export class BeatEffects {
     root.prepend(this.canvas);
     this.context = this.canvas.getContext('2d')!;
     const resize = () => {
-      this.width = innerWidth; this.height = innerHeight;
-      // Cap density to keep 4K browser sources economical.
-      const density = Math.min(devicePixelRatio || 1, 1.5);
+      this.width = Math.max(1,innerWidth); this.height = Math.max(1,innerHeight);
+      // Decorations have their own pixel budget; lyric text stays at native resolution.
+      const density = Math.min(devicePixelRatio || 1, 1, Math.sqrt(1280*720/(this.width*this.height)));
       this.canvas.width = Math.round(this.width * density);
       this.canvas.height = Math.round(this.height * density);
       this.context.setTransform(density,0,0,density,0,0);
@@ -56,7 +58,6 @@ export class BeatEffects {
   reset() {this.received = -Infinity; this.pendingBeat = false;}
 
   render(settings: Settings, visible: boolean, reducedMotion: boolean, now = performance.now()) {
-    const dt = Math.min(.05, Math.max(0, (now - this.lastTime) / 1000)); this.lastTime = now;
     const audible = (this.audio?.level || 0) > .004 || this.impulse > .005 || this.particles.length > 0;
     const enabled = settings.fx_enabled && visible && audible && !reducedMotion && this.audio?.available && now - this.received < 400;
     this.baseShadow = `0 3px ${settings.shadow}px #000, 0 0 ${settings.glow}px ${settings.color}55`;
@@ -64,13 +65,22 @@ export class BeatEffects {
       if (this.active) {
         this.context.clearRect(0,0,this.width,this.height);
         this.stage.style.transform = 'translate(-50%,-50%)'; this.stage.style.textShadow = this.baseShadow;
+        this.lastShadow='';
       }
       this.active = false; this.impulse = 0; this.smoothImpulse = 0; this.smoothEnergy = 0; this.pendingBeat = false;
       this.particles.length = 0; this.rings.length = 0;
-      this.canvas.dataset.active = 'false'; this.canvas.dataset.particles = '0';
+      if (this.canvas.dataset.active !== 'false') {
+        this.canvas.dataset.active = 'false'; this.canvas.dataset.particles = '0';
+      }
+      this.lastTime=now; this.lastDraw=-Infinity;
       return;
     }
-    this.active = true; this.canvas.dataset.active = 'true';
+    // Skip work, not playback time: never replay missed effect frames after a stall.
+    if (now-this.lastDraw < 1000/30-1) return;
+    this.lastDraw=now;
+    const dt = Math.min(.05, Math.max(0, (now - this.lastTime) / 1000)); this.lastTime = now;
+    this.active = true;
+    if (this.canvas.dataset.active!=='true') this.canvas.dataset.active = 'true';
     const force = settings.fx_intensity;
     const rawEnergy = Math.min(1, (this.audio!.bass * .8 + this.audio!.level * .2));
     this.smoothEnergy += (rawEnergy - this.smoothEnergy) * (1 - Math.exp(-dt * 10));
@@ -94,9 +104,11 @@ export class BeatEffects {
     this.smoothImpulse += (this.impulse - this.smoothImpulse) * (1 - Math.exp(-dt * 16));
     const pulse = this.smoothImpulse;
     const scale = settings.fx_pulse ? 1 + pulse * .045 * force : 1;
-    this.stage.style.transform = `translate(-50%,-50%) scale(${scale.toFixed(4)})`;
-    this.stage.style.textShadow = settings.fx_glow
-      ? `${this.baseShadow}, 0 0 ${(8+pulse*38)*force}px ${settings.fx_color}` : this.baseShadow;
+    const transform = `translate(-50%,-50%) scale(${scale.toFixed(4)})`;
+    if (this.stage.style.transform !== transform) this.stage.style.transform=transform;
+    const shadow = settings.fx_glow
+      ? `${this.baseShadow}, 0 0 ${Math.round((8+pulse*38)*force/2)*2}px ${settings.fx_color}` : this.baseShadow;
+    if (this.lastShadow !== shadow) {this.stage.style.textShadow=shadow;this.lastShadow=shadow;}
     const ctx = this.context; ctx.clearRect(0,0,this.width,this.height);
     ctx.strokeStyle = settings.fx_color; ctx.fillStyle = settings.fx_color;
     const span = Math.min(settings.max_width*.55, this.width*.42);

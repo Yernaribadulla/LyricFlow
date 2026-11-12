@@ -1,9 +1,24 @@
 const token = document.querySelector('#token'), port = document.querySelector('#port');
+const status = document.querySelector('#status');
+function showConnection(value) {
+  const messages={connected:'Подключено к LyricFlow.',connecting:'Проверяем подключение…',missing_token:'Вставьте токен из раздела «Система» приложения LyricFlow.',unauthorized:'Неверный токен. Скопируйте токен подключения из раздела «Система» LyricFlow — не токен из ссылки оверлея.',disconnected:'Нет соединения с LyricFlow. Проверьте, запущено ли приложение и указан ли порт 8765.'};
+  status.textContent=messages[value] || messages.disconnected;
+  document.querySelector('#capture-start').disabled=value!=='connected';
+}
+showConnection('connecting');
+chrome.runtime.sendMessage({type:'bridge-status'}).then(data=>showConnection(data?.status)).catch(()=>showConnection('disconnected'));
+chrome.storage.onChanged.addListener((changes,area)=>{
+  if(area==='session' && changes.connectionStatus)showConnection(changes.connectionStatus.newValue);
+});
 chrome.storage.local.get(['token', 'port']).then(data => {token.value = data.token || ''; port.value = data.port || 8765;});
 document.querySelector('form').addEventListener('submit', async event => {
   event.preventDefault();
-  await chrome.storage.local.set({token: token.value.trim(), port: Number(port.value)});
-  document.querySelector('#status').textContent = 'Сохранено. Значок ON означает подключение к серверу.';
+  showConnection('connecting');
+  try {
+    await chrome.storage.local.set({token: token.value.trim(), port: Number(port.value)});
+    await chrome.runtime.sendMessage({type:'bridge-connect'});
+    const result=await chrome.runtime.sendMessage({type:'bridge-status'});showConnection(result?.status);
+  } catch {showConnection('disconnected');}
 });
 const captureStatus = document.querySelector('#capture-status');
 for (const action of ['start','stop']) document.querySelector('#capture-'+action).addEventListener('click', async () => {

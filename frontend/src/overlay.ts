@@ -1,7 +1,7 @@
 import {connect} from './socket';
 import {activeLine, SyncClock} from './sync';
 import {BeatEffects} from './effects';
-import {effectiveMode, overlayScene, vocalParts} from './overlay-scene';
+import {effectiveMode, instrumental, overlayScene, vocalParts} from './overlay-scene';
 import type {Line, Settings, State} from './types';
 
 export function mountOverlay(root: HTMLElement, token: string) {
@@ -28,10 +28,15 @@ export function mountOverlay(root: HTMLElement, token: string) {
   let connected = false, lastEvent = 0, wordIndex = -1, lastSettings = '', wordTimes: number[] = [];
   const clock = new SyncClock(), reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let mode: Settings['mode'] = 'cinematic', sceneKey = '';
+  let firstVocal: Line|null = null, effectSettings: Settings, lastFrame = -Infinity;
   const personalScale = () => Math.max(.5, Math.min(2.5, innerWidth / 960));
   const personalFont = (s: Settings) => Math.min(36, s.font_size) * personalScale();
+  function updateEffectSettings(s: Settings) {
+    effectSettings=personal ? {...s,position_x:50,position_y:60,font_size:personalFont(s),fx_intensity:s.fx_intensity*.65} : s;
+  }
   function applySettings(s: Settings) {
     const key = JSON.stringify(s); if (key === lastSettings) return; lastSettings = key;
+    updateEffectSettings(s);
     stage.style.fontFamily = s.font_family;
     stage.style.fontSize = `${personal ? personalFont(s) : s.mode === 'compact' ? Math.min(36, s.font_size) : s.font_size}px`;
     stage.style.fontWeight = String(s.font_weight);
@@ -44,15 +49,19 @@ export function mountOverlay(root: HTMLElement, token: string) {
     stage.dataset.mode = s.mode; index = -99;
     stage.dataset.backing = s.backing_vocals;
   }
-  if (personal) addEventListener('resize', () => {if (settings) stage.style.fontSize=`${personalFont(settings)}px`;});
+  if (personal) addEventListener('resize', () => {if (settings) {stage.style.fontSize=`${personalFont(settings)}px`;updateEffectSettings(settings);}});
   connect('overlay', token, (event, latency) => {
     state = event.state; settings = state.settings; connected = true; lastEvent = performance.now();
     const snap = ['state', 'track_changed', 'source_changed', 'playback_seeked'].includes(event.type);
     clock.update(state.position + (state.playing ? latency * state.rate : 0), state.playing, state.rate, snap, state.track?.duration || 0);
     if (state.lyrics_revision !== version || event.type === 'state') {
       version = state.lyrics_revision; lines = state.lyrics.lines; times = lines.map(line => line.time); index = -99;
+      firstVocal=lines.find(line=>line.text.trim() && !instrumental(line.text)) ?? null;
     }
     applySettings(settings);
+    const currentMode=effectiveMode(settings,lines);
+    if(mode!==currentMode) {mode=currentMode;index=-99;}
+    stage.dataset.mode=mode;
     if (settings.fx_enabled && !closeAudio) closeAudio = connect('audio', token, () => {}, status => {if(status !== 'connected') effects.reset();}, frame => effects.receive(frame));
     if (!settings.fx_enabled && closeAudio) {closeAudio(); closeAudio=null;effects.reset();}
   }, status => {connected = status === 'connected'; if (!connected) stage.style.opacity = '0';});
@@ -82,8 +91,10 @@ export function mountOverlay(root: HTMLElement, token: string) {
     if (lead.textContent?.trim()) element.append(lead);
     if (backing.textContent?.trim()) element.append(backing);
   }
-  function frame() {
+  function frame(now: number) {
     requestAnimationFrame(frame);
+    if (now-lastFrame<1000/60-1) return;
+    lastFrame=now;
     const stale = !!state?.playing && performance.now() - lastEvent > 12000;
     if (personal) {
       const title = !connected ? 'LyricFlow · подключение к серверу…'
@@ -96,10 +107,7 @@ export function mountOverlay(root: HTMLElement, token: string) {
     if (!state || !settings) return;
     const position = clock.value() + (settings.offset_ms + settings.latency_ms) / 1000;
     const next = activeLine(times, position);
-    const currentMode = effectiveMode(settings, lines);
-    if (mode !== currentMode) {mode=currentMode;index=-99;}
-    stage.dataset.mode=mode;
-    const scene = overlayScene(state,position,next);
+    const scene = overlayScene(state,position,next,firstVocal);
     const nextSceneKey = scene.kind + ':' + scene.text;
     if (sceneKey !== nextSceneKey) {
       sceneKey=nextSceneKey;notice.textContent=scene.text;notice.hidden=scene.kind!=='notice';
@@ -110,7 +118,7 @@ export function mountOverlay(root: HTMLElement, token: string) {
     const hidden = !connected || stale || (settings.hide_on_pause && !state.playing) ||
       scene.kind === 'empty';
     const opacity = hidden ? '0' : '1'; if (stage.style.opacity !== opacity) stage.style.opacity = opacity;
-    effects.render(personal ? {...settings,position_x:50,position_y:60,font_size:personalFont(settings),fx_intensity:settings.fx_intensity*.65} : settings, !hidden && state.playing, reduced.matches);
+    effects.render(effectSettings, !hidden && state.playing, reduced.matches,now);
     if (next !== index) {
       const prior = index; index = next; wordIndex = -1;
       wordTimes = lines[index]?.words.map(word => word.time) || [];

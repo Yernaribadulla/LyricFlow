@@ -123,9 +123,16 @@ def test_real_extension_playback_and_recovery(backend, tmp_path):
             extension_id = worker.url.split("/")[2]
             options = context.new_page()
             options.goto(f"chrome-extension://{extension_id}/options.html")
+            options.locator("#token").fill("wrong-fixture-token")
+            options.locator("#port").fill(str(PORT))
+            options.locator("form button").click()
+            expect(options.locator("#status")).to_contain_text("Неверный токен")
+            expect(options.locator("#capture-start")).to_be_disabled()
             options.locator("#token").fill(backend["token"])
             options.locator("#port").fill(str(PORT))
             options.locator("form button").click()
+            expect(options.locator("#status")).to_have_text("Подключено к LyricFlow.")
+            expect(options.locator("#capture-start")).to_be_enabled()
             audio = wav_bytes()
 
             def route(request):
