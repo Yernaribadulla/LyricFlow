@@ -1,12 +1,12 @@
 const token = document.querySelector('#token'), port = document.querySelector('#port');
 const status = document.querySelector('#status');
 function showConnection(value) {
-  const messages={connected:'Подключено к LyricFlow.',connecting:'Проверяем подключение…',missing_token:'Вставьте токен из раздела «Система» приложения LyricFlow.',unauthorized:'Неверный токен. Скопируйте токен подключения из раздела «Система» LyricFlow — не токен из ссылки оверлея.',disconnected:'Нет соединения с LyricFlow. Проверьте, запущено ли приложение и указан ли порт 8765.'};
+  const messages={connected:'Подключено к LyricFlow.',connecting:'Проверяем подключение…',missing_token:'Вставьте токен из раздела «Система» приложения LyricFlow.',unauthorized:'Неверный токен. Скопируйте токен подключения из раздела «Система» LyricFlow — не токен из ссылки оверлея.',disconnected:'Нет соединения с LyricFlow. Проверьте, запущено ли приложение и указан ли порт 8765.',outdated:'Фоновая часть расширения не обновилась или не запущена. Откройте chrome://extensions и нажмите ↻ на карточке LyricFlow, затем обновите вкладку с музыкой.'};
   status.textContent=messages[value] || messages.disconnected;
   document.querySelector('#capture-start').disabled=value!=='connected';
 }
 showConnection('connecting');
-chrome.runtime.sendMessage({type:'bridge-status'}).then(data=>showConnection(data?.status)).catch(()=>showConnection('disconnected'));
+chrome.runtime.sendMessage({type:'bridge-status'}).then(data=>showConnection(data?.status || 'outdated')).catch(()=>showConnection('outdated'));
 chrome.storage.onChanged.addListener((changes,area)=>{
   if(area==='session' && changes.connectionStatus)showConnection(changes.connectionStatus.newValue);
 });
@@ -17,8 +17,8 @@ document.querySelector('form').addEventListener('submit', async event => {
   try {
     await chrome.storage.local.set({token: token.value.trim(), port: Number(port.value)});
     await chrome.runtime.sendMessage({type:'bridge-connect'});
-    const result=await chrome.runtime.sendMessage({type:'bridge-status'});showConnection(result?.status);
-  } catch {showConnection('disconnected');}
+    const result=await chrome.runtime.sendMessage({type:'bridge-status'});showConnection(result?.status || 'outdated');
+  } catch {showConnection('outdated');}
 });
 const captureStatus = document.querySelector('#capture-status');
 for (const action of ['start','stop']) document.querySelector('#capture-'+action).addEventListener('click', async () => {
