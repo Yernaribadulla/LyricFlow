@@ -4,6 +4,7 @@ import {BeatEffects} from './effects';
 import {effectiveMode, instrumental, overlayScene, vocalParts} from './overlay-scene';
 import type {Line, Settings, State} from './types';
 import {t} from './i18n';
+import {LyricRows} from './lyric-rows';
 
 export function mountOverlay(root: HTMLElement, token: string) {
   document.body.className = 'overlay-page';
@@ -21,10 +22,7 @@ export function mountOverlay(root: HTMLElement, token: string) {
   const notice = document.createElement('div'); notice.className = 'overlay-notice'; notice.hidden = true; stage.append(notice);
   const effects = new BeatEffects(root, stage);
   let closeAudio: (() => void)|null = null;
-  const slots = [-1, 0, 1].map(offset => {
-    const element = document.createElement('div'); element.className = `lyric-line ${offset === 0 ? 'current' : 'inactive'}`;
-    stage.append(element); return element;
-  });
+  const rows = new LyricRows(stage, setText);
   let state: State|null = null, settings: Settings, index = -99, version = -1, lines: Line[] = [], times: number[] = [];
   let connected = false, lastEvent = 0, wordIndex = -1, lastSettings = '', wordTimes: number[] = [];
   const clock = new SyncClock(), reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -125,23 +123,13 @@ export function mountOverlay(root: HTMLElement, token: string) {
     if (next !== index) {
       const prior = index; index = next; wordIndex = -1;
       wordTimes = lines[index]?.words.map(word => word.time) || [];
-      slots.forEach((element, i) => {
-        const line = lines[index + i - 1]; setText(element, line, i === 1 && mode === 'karaoke');
-        element.getAnimations().forEach(animation => animation.cancel());
-        if (!reduced.matches && settings.animation_ms && connected) {
-          const direction = index < prior ? -1 : 1;
-          const motion = settings.intensity * (personal ? .3 : 1);
-          // Keep each slot visible when replacing its text; opacity resets cause a blink on every line.
-          element.animate([
-            {transform: `translateY(${direction * 28 * motion}px) scale(${i === 1 && !personal ? 1 - .05 * motion : 1})`},
-            {transform: 'translateY(0) scale(1)'}
-          ], {duration: personal ? Math.max(550,settings.animation_ms) : settings.animation_ms, easing: 'cubic-bezier(.22,.61,.36,1)'});
-        }
-      });
+      const duration = !reduced.matches && settings.intensity > 0 && connected && scene.kind === 'lyric'
+        ? settings.animation_ms : 0;
+      rows.render(lines,index,mode,duration,prior === -99,settings.intensity);
     }
     if (mode === 'karaoke' && lines[index]?.words.length) {
       const active = activeLine(wordTimes, position);
-      if (active !== wordIndex) {wordIndex = active; slots[1].querySelectorAll<HTMLElement>('.word').forEach(el => el.classList.toggle('sung', Number(el.dataset.wordIndex) <= active));}
+      if (active !== wordIndex) {wordIndex = active; rows.current?.querySelectorAll<HTMLElement>('.word').forEach(el => el.classList.toggle('sung', Number(el.dataset.wordIndex) <= active));}
     }
   }
   requestAnimationFrame(frame);
