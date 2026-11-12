@@ -1,196 +1,182 @@
 # LyricFlow
 
-**Анимированные тексты песен и эффекты под бит для Windows.** LyricFlow определяет композицию в браузере, ищет синхронизированный текст и выводит его на прозрачный оверлей для трансляции. Пульсация, свечение, волны и частицы могут реагировать на выбранную музыкальную вкладку, пока вы играете.
+**English** | [Русский](README.ru.md)
 
-**Версия 0.3.1 · beta.** Приложение работает локально; интернет нужен для музыкального сервиса и поиска текстов в LRCLIB. Аккаунт LyricFlow, платный API и ключи сторонних сервисов не требуются.
+**Animated lyrics and music-reactive effects for Windows.** Turn the song playing in your browser into a transparent lyrics overlay for your stream, or keep a personal overlay above your game. Text pulse, glow, waves and particles can react to your music tab while game audio stays out of the effects.
 
-![Студия LyricFlow с собственным тестовым текстом](docs/verification/dashboard.png)
+**App 0.3.1 · Browser extension 0.2.2 · Beta.** LyricFlow runs locally. Internet access is needed for your music service, dependency installation and lyrics lookup. No LyricFlow account, paid API or API key is required.
 
-*Скриншот базовой студии из проверки версии 0.1.0. В 0.2.0 добавлены настройки эффектов и захват музыкальной вкладки.*
+![LyricFlow studio with original test lyrics](docs/verification/dashboard.png)
 
-## Содержание
+*Studio screenshot from version 0.1.0. The current app also includes beat effects, a personal overlay, English/Russian controls and additional settings.*
 
-- [Возможности](#возможности)
-- [Как это работает](#как-это-работает)
-- [Требования](#требования)
-- [Установка и запуск](#установка-и-запуск)
-- [Подключение расширения](#подключение-расширения)
-- [Эффекты только от музыки](#эффекты-только-от-музыки)
-- [Тексты и синхронизация](#тексты-и-синхронизация)
-- [Оформление](#оформление)
-- [OBS и TikTok Live Studio](#obs-и-tiktok-live-studio)
-- [Обновление](#обновление)
-- [Решение проблем](#решение-проблем)
-- [Данные и конфиденциальность](#данные-и-конфиденциальность)
-- [Разработка и проверки](#разработка-и-проверки)
-- [Сборка Windows-приложения](#сборка-windows-приложения)
-- [Структура проекта](#структура-проекта)
-- [Ограничения и лицензия](#ограничения-и-лицензия)
+## Start here
 
-## Исправления в 0.3.1
+1. [Install and launch LyricFlow](#install-and-launch).
+2. [Connect the browser extension](#connect-your-music).
+3. [Enable music-reactive effects](#enable-beat-effects).
+4. Choose a [personal overlay](#personal-overlay-while-gaming) or a [stream overlay for OBS/TikTok](#stream-overlay-for-obs-and-tiktok).
 
-- Панель показывает версию реально запущенного сервера. При несовпадении версий появляется объяснение перезапуска; кнопка личного оверлея не отправляет запрос на отсутствующий маршрут старого сервера. Launcher также предупреждает о старом сервере или запуске без настольного окна.
-- Если выбранная вкладка пропала после перезапуска браузера, в студии отображается **«Выбранная вкладка недоступна»** и кнопка **«Включить автовыбор»**. Она снимает закрепление и включает автоматическое определение, сохраняя оформление. Без нажатия закреплённый источник самопроизвольно не заменяется.
-- Личный оверлей остаётся заметным без музыки, на паузе, после завершения трека и при потере подключения: небольшая карточка показывает состояние и расположение меню. В браузерный источник для трансляции эта карточка не попадает.
-- Меню личного окна располагается под текстом, плавно появляется до 20% видимости при наведении и скрывается за 280 мс. Кнопка **Переместить** допускает выход прозрачной части окна за границы экрана, поэтому увеличенный текст можно поднять к самому верху; скрытие меню не возвращает окно обратно. Потяните кнопку **Размер**: окно изменит размеры, а текст будет масштабироваться вместе с шириной окна. При смене строки текст остаётся видимым: повторный Fade убран, сохраняется мягкое движение. Пульсация и свечение сглажены; размер ореола учитывает границы маленького окна, а частицы, волны и лучи плавно затухают у краёв вместо прямоугольного обрезания; в личном окне сила эффектов уменьшена до 65% от общей настройки. Настройка reduced motion продолжает отключать движение веб-оверлея.
+Also: [Appearance](#appearance-and-language) · [Lyrics and timing](#lyrics-and-timing) · [Updates](#updating) · [Troubleshooting](#troubleshooting) · [Development](#development-and-building) · [Russian guide](README.ru.md)
 
-## Новое в 0.3.0
+## Install and launch
 
-- **Сверка источников:** сравниваются название, исполнитель, длительность и позиция браузерных/Windows-сессий. При уверенном совпадении можно дополнить отсутствующего исполнителя. Позиции разных источников не усредняются; главный плеер сохраняет управление часами. В студии видно, сколько источников совпало.
-- **Два API текстов:** LRCLIB остаётся источником LRC; lyrics.ovh используется для сравнения текста и резервного plain-текста. Он сам может обращаться к LRCLIB, поэтому совпадение не является независимой проверкой таймкодов. В студии показывается результат сверки или недоступность второго API. Переключатель — «Воспроизведение → Сравнивать тексты LRCLIB и lyrics.ovh».
-- **Фильтр длительности:** по умолчанию принимаются записи с расхождением не более 5 секунд; допуск настраивается от 1 до 30 секунд. Фильтр применяется и к ручному поиску. При известной длительности записи без неё исключаются: чтобы вручную выбрать plain-результат lyrics.ovh, выключите фильтр. Автоматический резервный plain-текст помечается как не подтверждённый по длительности и не получает таймкоды.
-- **Второй голос:** фрагменты в круглых скобках, например `(ooh)`, выводятся по центру отдельной строкой под основным текстом, шрифтом 65% от основного. Их можно приглушить (`subtle`), оставить обычными (`normal`) или скрыть (`hide`) в «Оформлении». Текст и временные метки не удаляются. Это оформление по записи в скобках, а не распознавание разных певцов на слух.
-- **Сообщения для стрима:** оверлей показывает поиск, «Текст песни не найден», ошибку сервиса или «Текст без синхронизации». Их можно выключить независимо от текста.
-- **Вступление и проигрыш:** перед первой строкой показывается «Скоро начнётся вокал…» (ENG: `music's coming...`), в явно отмеченных паузах — `♫`. Поддерживаются пустые LRC-строки, метки `Instrumental`/`Interlude`/`Intro`/`Outro` и завершающая пустая временная метка Enhanced LRC. Обычная длинная строка не считается молчанием: без разметки конец вокала неизвестен.
-- **Авто-karaoke:** включается при наличии временных меток слов; на следующей песне без них возвращается выбранный стиль. Самостоятельно выдумывать время слов приложение не будет.
-- **Новые эффекты:** световой ореол и расходящиеся лучи под бит. Они включаются отдельно в «Оформлении».
+### Requirements
 
-### Личный оверлей поверх игры
-
-Запустите настольную версию (без `--headless`) и нажмите **Оверлей для себя** в панели либо **Personal overlay / Оверлей для себя** в трее. Откроется компактное прозрачное окно поверх остальных окон. Подведите мышь к области под строками песни: появятся перемещение, открытие студии, изменение размера и закрытие. Текст и пространство вокруг него всегда пропускают клики в приложение под оверлеем, даже при видимом меню. Нажатия перехватывают только сами кнопки и активное перетаскивание/изменение размера. Когда мышь отдаляется, меню скрывается; текст остаётся видимым. Состояние воспроизведения и настройки скрытия текста продолжают действовать.
-
-Личный оверлей использует общий стиль текста, ограничивает размер шрифта до 36 px и размещает текст по центру небольшого окна. Оверлей для OBS остаётся отдельной страницей без этих элементов управления. Для игр предпочтителен оконный режим без рамки; отображение поверх эксклюзивного fullscreen и поведение конкретных античитов не проверены. Захват экрана или микрофона для личного окна не требуется.
-
-Документация API каталогов: [LRCLIB](https://lrclib.net/docs), [lyrics.ovh](https://github.com/NTag/lyrics.ovh#api).
-
-## Возможности
-
-- Определение названия, исполнителя, позиции, паузы, перемотки и скорости воспроизведения.
-- Адаптеры YouTube, YouTube Music и HTML5 audio/video; резервные метаданные через Windows WinRT.
-- Поиск в LRCLIB, локальный кеш, ручной поиск и импорт `.lrc` / `.txt`.
-- Прозрачный HTML-оверлей и live preview в панели управления.
-- Режимы Cinematic, Minimal, Karaoke и Compact; настройка шрифтов, цвета, расположения и анимации.
-- Эффекты под бит: пульсация текста, свечение, световые волны, кольца и частицы.
-- Захват звука выбранной вкладки: звуки других приложений и вкладок не используются.
-- Выбор источника при нескольких плеерах, ручной сдвиг текста и восстановление подключения.
-- Трей Windows, отдельные прозрачное и chroma-окна, настройка автозапуска.
-
-## Как это работает
-
-Для текста и эффектов используются отдельные цепочки:
-
-```text
-Плеер → расширение → локальный сервер → LRCLIB / импорт LRC
-                                     → таймкоды + позиция → строки оверлея
-
-Выбранная вкладка → tabCapture → локальный анализ Web Audio
-                              → громкость и бас → детектор ударов → эффекты
-```
-
-**Текст не распознаётся на слух.** Расширение передаёт метаданные композиции. Сервер ищет подходящую запись по названию, исполнителю и длительности. Если найден LRC с готовыми временными метками, оверлей выбирает строку по текущей позиции плеера. Для подсветки отдельных слов нужны их собственные метки Enhanced LRC.
-
-**Бит не задаёт таймкоды слов.** Для эффектов расширение анализирует громкость и низкие частоты выбранной вкладки. Сервер ищет резкие подъёмы энергии и отправляет числовые данные оверлею. Это приближённое обнаружение ударов, а не точное определение BPM или музыкальной сетки.
-
-## Требования
-
-| Компонент | Для чего нужен |
+| Component | Requirement |
 |---|---|
-| Windows 10/11 x64 | Целевая платформа; проверки проводились на Windows 11 |
-| Chrome / Edge 120+ | Расширение Manifest V3 и захват вкладки; Firefox не поддерживается |
-| Python 3.13 x64 | Запуск и сборка из исходников; основной Python-код требует 3.12+ |
-| Node.js 24.x с npm | Сборка интерфейса и клиентские тесты из чистого клона |
-| Git | Клонирование и обновление исходников |
-| Интернет | Первичная установка зависимостей и поиск текста в LRCLIB / lyrics.ovh |
+| Windows | Windows 10/11 x64 is the target; tested on Windows 11 |
+| Music browser | Chrome or Chromium-based Edge 120+; Firefox is not supported |
+| Python | Python 3.13 x64, available through the `py` launcher for the setup script |
+| Node.js | Node.js 24.x with npm, available in your terminal |
+| Git | For cloning and updating this repository |
 
-Для готовой папки с EXE устанавливать Python и Node.js отдельно не нужно. Исходники в Git **не содержат** готовый EXE, `.venv`, `node_modules` или `frontend/dist`: интерфейс собирается при установке.
+Python, Node.js and Git are needed for installation from source. A complete prebuilt application folder does not require Python or Node.js on the receiving computer.
 
-## Установка и запуск
+### Install from source
 
-### Из исходников
-
-Установите Git, Python 3.13 x64 и Node.js 24.x с npm. Откройте PowerShell:
+Install the prerequisites above, open a new **PowerShell** window, then run:
 
 ```powershell
 git clone https://github.com/Yernaribadulla/LyricFlow.git
 Set-Location LyricFlow
-powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup.ps1
 .\Start-LyricFlow.cmd
 ```
 
-Скрипт создаёт `.venv`, устанавливает Python-зависимости из `requirements-lock.txt`, подключает проект и собирает интерфейс через `npm ci` / `npm run build`. При первой установке из Git нужен npm, поскольку собранного интерфейса в репозитории нет. Если репозиторий приватный, для клонирования нужен доступ к нему.
+Setup creates the Python environment, installs the locked dependencies and builds the interface. Wait until it reports that setup is ready. If a prerequisite was installed while the terminal was open, reopen PowerShell so it can find it.
 
-После установки запускайте **Start-LyricFlow.cmd** двойным щелчком. Он предпочитает исходники в `.venv`; при отсутствии окружения использует `dist/v0.3.1/LyricFlow/LyricFlow.exe`, если такая сборка существует. Старые сборки из других папок автоматически не запускаются.
+The studio should open automatically. Click **ENG** in its top-right corner to switch from Russian to English. Your choice is saved.
 
-### Из готовой сборки
+For later launches, double-click **Start-LyricFlow.cmd** in the project folder. Keep LyricFlow running while you use an overlay.
 
-Если у вас уже есть собранная папка LyricFlow, запустите находящийся внутри `LyricFlow.exe`. Сохраняйте всю папку: рядом обязательно должна оставаться `_internal`. Один скопированный EXE не является самостоятельной portable-сборкой.
+**Downloading this repository alone is not an installation.** Git does not include a ready-to-run EXE, Python environment, dependencies or the compiled interface. Run the setup script before launching from source.
 
-Готовые бинарники не включены в Git. Наличие исходников не означает, что опубликован установщик или GitHub Release. Самостоятельная сборка описана [ниже](#сборка-windows-приложения).
+### If you received a prebuilt folder
 
-### Как снова открыть панель
+Run `LyricFlow.exe` inside that folder. Keep the entire folder, including `_internal`, together; the EXE by itself is not a standalone application. Load the `extension` folder supplied alongside it when connecting your browser.
 
-При работающем сервере откройте **http://127.0.0.1:8765/**. Если панель просит локальный токен, повторный запуск `Start-LyricFlow.cmd` при уже работающем сервере открывает авторизованную вкладку. Также токен хранится в `%LOCALAPPDATA%\LyricFlow\token.txt`.
+These instructions do not depend on a published installer or GitHub Release. To create a build yourself, see [Building the Windows app](#building-the-windows-app).
 
-Закрытие браузерной вкладки не завершает сервер. Полный выход: значок LyricFlow в трее возле часов → **Quit LyricFlow**. Для следующего запуска используйте тот же CMD или EXE.
+### Reopen or quit the app
 
-### Только сервер, без настольного интерфейса
+- **Reopen the studio:** use the LyricFlow tray icon near the Windows clock → **Open studio**, or open [the local dashboard](http://127.0.0.1:8765/) while the app is running.
+- **If the dashboard asks for a token:** run `Start-LyricFlow.cmd` again. With the server already running, it opens an authenticated browser tab.
+- **Quit completely:** tray icon → **Quit LyricFlow**. Closing a browser tab or minimizing the studio can leave the server running.
 
-Из корня установленного проекта:
+## Connect your music
 
-```powershell
-.\.venv\Scripts\python.exe -m desktop.launcher --headless
-```
+1. Launch LyricFlow.
+2. In Chrome, open `chrome://extensions`. In Edge, open `edge://extensions`.
+3. Enable **Developer mode**, choose **Load unpacked**, and select this project's **`extension`** folder—the one containing `manifest.json`.
+4. In the LyricFlow studio, open **System → Copy connection token**.
+5. Open the LyricFlow extension from your browser toolbar. Paste that token, leave the port at **8765**, and click **Connect**.
+6. Wait for **Connected to LyricFlow**. The badge shows **ON** when connected.
+7. **Reload your music tab**, then play a song. Reloading is required if the tab was already open when the extension was installed or updated.
 
-Оставьте процесс работающим и откройте панель по адресу выше. Для завершения серверного процесса используйте `Ctrl+C` в его терминале.
+LyricFlow has adapters for YouTube, YouTube Music and HTML5 audio/video. The studio should show the track and playback position. If several tabs are playing, choose the one you want under **Source** in the studio.
 
-## Подключение расширения
+**Use the connection token from System, not the token from an overlay URL.** The app has separate control and read-only overlay tokens. An overlay token cannot connect the extension.
 
-1. Запустите LyricFlow.
-2. Откройте `chrome://extensions` в Chrome или `edge://extensions` в Edge.
-3. Включите режим разработчика и выберите **Загрузить распакованное расширение**.
-4. Укажите папку `extension` из проекта — именно папку с `manifest.json`.
-5. В панели LyricFlow откройте **Система → Копировать токен подключения**.
-6. На панели браузера нажмите значок LyricFlow, вставьте токен, оставьте порт **8765** и нажмите **Подключить**.
-7. Дождитесь **«Подключено к LyricFlow»** и значка **ON**. В расширении 0.2.1 статус отражает подтверждённое соединение: неверный токен и отсутствие сервера показываются отдельно. Для расширения нужен **токен подключения** из раздела «Система», а не токен из ссылки оверлея. Обновите уже открытые музыкальные вкладки и включите песню.
+## Enable beat effects
 
-Токен вводится один раз и хранится в настройках расширения. Если меняете порт сервера, укажите тот же порт в расширении. Разрешения HTTP/HTTPS нужны для адаптеров медиаплееров; `activeTab`, `tabCapture` и `offscreen` — для анализа звука по вашему действию.
+Connecting the extension enables song detection. Audio-driven effects need one additional step:
 
-## Эффекты только от музыки
+1. Open **Appearance** in LyricFlow.
+2. Turn on **Enable beat effects**, choose your effects, and click **Save changes**.
+3. Switch to the tab playing your music.
+4. Open the LyricFlow extension **on that tab** and click **Effects from this tab**.
+5. Check that the popup reports the music tab is connected and that the audio meter in Appearance responds.
 
-1. В LyricFlow откройте **Оформление**.
-2. Отметьте **Включить эффекты под бит**, выберите нужные эффекты и нажмите **Сохранить изменения**.
-3. Перейдите на вкладку с музыкой и откройте всплывающее меню расширения через его значок.
-4. Нажмите **Эффекты из этой вкладки**. Альтернатива — `Alt+Shift+L` на музыкальной вкладке, если сочетание доступно в браузере.
-5. В панели должен появиться статус **Звук музыкальной вкладки подключён** и индикатор уровня. Если источников несколько, закрепите эту же браузерную вкладку в поле **Источник** в студии.
+The same music source must be selected in LyricFlow. If the extension asks you to reload the tab, press F5 on the music page, start playback and try again.
 
-Chrome требует действия пользователя для начала захвата. Открытая отдельной страницей форма настроек не заменяет нажатие значка расширения на музыкальной вкладке. Подключение метаданных (`ON`) само по себе не означает, что звук вкладки уже захватывается.
+Available effects include text pulse, beat glow, light waves, particles, a halo and rays. They are disabled by default. Audio keeps playing while it is analyzed.
 
-| Настройка | Действие |
+**Only the selected tab's audio drives the effects.** Games, Discord, other applications and other tabs are excluded. All sound *inside* the selected tab—including ads or speech—belongs to that stream. LyricFlow does not separate vocals, music and speech inside one tab.
+
+Use **Stop capture** in the extension to stop audio analysis. Turning off visual effects in the studio does not itself stop tab capture. After restarting the browser or reloading the extension, start capture again. `Alt+Shift+L` is the extension's shortcut for starting music-tab capture.
+
+Windows media sessions can provide fallback track information, but they do not supply the browser audio needed for beat effects.
+
+## Personal overlay while gaming
+
+Click **Personal overlay** in the studio, or choose it from the tray menu. This requires the desktop launcher; it is unavailable in server-only mode.
+
+- The personal window stays above other windows. The lyrics and empty space let mouse clicks pass through to your game.
+- Hover below the lyrics to reveal the controls. They intentionally appear at **20% opacity**.
+- Drag **Move** to reposition the overlay, including close to the screen edges.
+- **Drag Resize** to resize the window and scale the text. It is a drag handle, not a click-to-resize button.
+- **Close** hides the personal overlay. The studio and server keep running.
+
+A small status card remains visible when music is paused, absent or disconnected, so you can locate the window. That card is not part of the normal browser source used for streaming.
+
+For games, use borderless windowed mode. Exclusive fullscreen and individual anti-cheat behavior have not been verified. The personal overlay does not require screen or microphone capture.
+
+## Stream overlay for OBS and TikTok
+
+Use the **browser-source URL** for a transparent stream overlay. The personal overlay's buttons are not included in this source.
+
+### OBS
+
+1. In the LyricFlow studio, click **Copy URL ↗**.
+2. In OBS, add **Sources → Browser** and paste the complete URL.
+3. Match the width and height to LyricFlow's **Overlay** canvas, for example **1920 × 1080**. Set 60 FPS if available.
+4. Place this source above your game or camera source.
+5. Keep LyricFlow and your music browser running.
+
+The page background is transparent. No chroma key is needed for a browser source.
+
+### TikTok LIVE Studio
+
+1. Click **Copy URL ↗** in LyricFlow.
+2. In TikTok LIVE Studio, add a **Link / browser source**, if your version provides one.
+3. Paste the complete copied URL, including its `#token=...` fragment, and match the source dimensions to the LyricFlow canvas.
+4. Position the source above your other scene sources.
+
+The copied address uses **`/overlay.html`**. Keep that path: the shorter `/overlay` address on `127.0.0.1` was rejected by the URL-format check in TikTok LIVE Studio 1.39.6. The `.html` address passed that check. Actual transparency and rendering inside your OBS/TikTok version still need to be checked in your scene; project browser tests do not certify those applications' final output.
+
+If a browser source is unavailable, the tray menu offers **Transparent capture window** and **Chroma capture window** for window capture. The chroma background is **`#00FF00`**. The chroma window can stay open behind your game; the personal overlay is the window intended to stay on top. Chroma key can damage translucent text, glow and particles, so a browser source is preferable when available.
+
+After updating LyricFlow, **refresh the browser source in OBS/TikTok** so it loads the new renderer.
+
+Additional integration notes, in Russian: [OBS](docs/OBS.md) · [TikTok LIVE Studio](docs/TIKTOK.md).
+
+## Appearance and language
+
+Use **ENG / РУС** in the studio header to change the interface language. This also changes overlay status messages and desktop menus. A connected extension receives the choice on its next connection check, within about 20 seconds. Song titles, artists, lyrics and your input are not translated.
+
+| Mode | What it displays |
 |---|---|
-| Пульсация текста | Короткое увеличение текста при обнаруженном ударе |
-| Свечение под бит | Усиление свечения вокруг текста |
-| Световые волны | Волны и расходящиеся кольца возле текста |
-| Частицы | Короткие всплески частиц при ударах |
-| Сила эффектов | Визуальная интенсивность, от 0 до 1.5 |
-| Чувствительность к ударам | Порог реакции детектора, от 0.5 до 3 |
-| Цвет эффектов | Общий цвет декораций и свечения |
+| Cinematic | Previous, current and next lines; the next line moves smoothly into the current position |
+| Minimal | The current line only |
+| Karaoke | Timed word highlighting when the lyrics contain word timestamps |
+| Compact | Smaller subtitles for streaming |
 
-По умолчанию эффекты выключены; после включения доступны все четыре вида. Для спокойного оформления уменьшите силу эффектов. При паузе, потере свежих данных или системной настройке reduced motion анимация прекращается. Сообщения о поиске и недоступном тексте, вступление и значок музыки включаются отдельными настройками во «Воспроизведении». При отсутствии источника оверлей скрывается.
+Appearance controls include font, size, weight, colors, outline, shadow, glow, line spacing, width, alignment, animation and beat effects. Click **Save changes** to apply form edits. Style presets, source selection and the studio's offset buttons apply immediately.
 
-**Во время игры:** звук игры, Discord и других вкладок не попадает в выбранный поток. Весь звук **внутри выбранной вкладки**, включая рекламу или второе видео на той же странице, относится к этому потоку: приложение не отделяет музыку от речи. Системного захвата всего аудиовыхода нет. Для музыки из отдельного Windows-приложения через WinRT эти beat-эффекты не поддерживаются.
+Parenthesized backing vocals such as `(ooh)` appear below the lead lyric at 65% of its font size. You can make them subtle, normal or hidden. This uses parentheses already present in the lyrics; it does not identify singers from audio.
 
-Звук продолжает воспроизводиться через Web Audio. Для остановки анализа нажмите **Остановить захват** в расширении. Выключение визуальных эффектов в панели само по себе не останавливает браузерный захват. После перезапуска браузера или перезагрузки расширения включите захват заново; при переходе на другую музыкальную вкладку выберите её повторно.
+**Reset appearance** restores the default style, typography, animation and all effect settings immediately. Beat effects are **off** by default. It preserves language, connection tokens, source selection, synchronization, canvas size/position and system preferences. Unsaved fields in other sections are also kept in the form.
 
-## Тексты и синхронизация
+Animation duration controls how long a line transition takes. Cinematic preserves the moving lines instead of instantly replacing their text; the current line does not fade to zero on each change. If you still see the previous behavior after updating, restart the app and refresh your stream's browser source.
 
-### Автоматический поиск
+## Lyrics and timing
 
-LRCLIB — внешний каталог. LyricFlow сопоставляет метаданные, проверяет длительность и версию трека, кеширует результаты и отменяет устаревшие запросы при смене песни. Неуверенное совпадение может потребовать ручного выбора.
+**Track detection and lyric availability are separate.** A recognized song does not guarantee that synchronized lyrics exist for that recording.
 
-| Состояние | Что означает |
+LyricFlow reads track metadata and playback position from the player, then looks for matching lyrics in **LRCLIB**. The optional **lyrics.ovh** comparison can provide plain-text fallback lyrics. It is not an independent verification of timestamps: catalogs may share sources.
+
+| Status | Meaning and next step |
 |---|---|
-| Синхронизированный текст | Есть таймкоды; строки отображаются в оверлее |
-| Текст найден, но без таймкодов | Доступен только обычный текст в панели; автоматической прокрутки нет |
-| Текст недоступен | Подходящая запись не найдена либо возникла ошибка провайдера |
-| Инструментальная композиция | Провайдер пометил запись как instrumental |
+| Synchronized lyrics | Line timestamps are available; the overlay follows playback |
+| Lyrics found without timing | Read them in the studio or import a timed LRC; plain text cannot scroll automatically |
+| Lyrics not found | Refine the title/artist in Playback or import your own LRC |
+| Lyrics service unavailable | Retry later or import a local file |
+| Instrumental track | The provider marked this recording as instrumental; choose another result if incorrect |
 
-**Название песни в студии не гарантирует наличие синхронизированного текста.** Метаданные приходят из плеера, а текст — из отдельного каталога.
+For manual selection, open **Playback**, search by title and artist, and select the correct recording. You can also import a UTF-8 **`.lrc`** or **`.txt`** file up to 500 KB. A plain text file does not gain timestamps when imported.
 
-### Ручной поиск и импорт
-
-Откройте **Воспроизведение**, уточните название и исполнителя и нажмите **Найти**. Выберите подходящий результат либо импортируйте UTF-8 `.lrc` / `.txt` размером до 500 КБ. Обычный текст доступен в раскрываемом блоке панели. Ручной импорт и выбор действуют для текущего трека и текущего сеанса.
-
-Пример собственного LRC:
+Example with original test lyrics:
 
 ```lrc
 [ar:LyricFlow]
@@ -202,145 +188,80 @@ LRCLIB — внешний каталог. LyricFlow сопоставляет м�
 [00:09.00]
 ```
 
-Пустая завершающая строка убирает текст с экрана при auto-hide. Без неё последняя строка может оставаться до конца композиции. Enhanced LRC с метками вроде `<00:04.00>Own <00:05.00>words` позволяет Karaoke подсвечивать отдельные слова; обычный LRC синхронизирует строку целиком.
+The final empty timestamp marks the end of the last lyric. Enhanced LRC word timestamps allow Karaoke to highlight individual words. LyricFlow does not invent word timing or transcribe audio.
 
-### Если текст опаздывает или спешит
+**If lyrics are late, increase the offset.** Positive offset shows lyrics earlier; negative offset shows them later. The studio buttons adjust it in 100 ms steps. An offset fixes constant delay, not a different remix, live version, video edit or incorrect LRC.
 
-**Положительный offset показывает текст раньше**, отрицательный — позже. Например, если строки запаздывают примерно на полсекунды, начните с `+500 ms`. Кнопки в студии меняют сдвиг на 100 мс и сохраняют его сразу.
+The duration filter normally allows a five-second difference between the player and a catalog recording. Its tolerance and optional source/catalog comparisons are in Playback. Untimed fallback lyrics remain explicitly untimed.
 
-Сдвиг исправляет постоянное запаздывание. Он не исправляет другой монтаж, концертную версию, вставки, ремикс или неверные таймкоды. Для таких записей нужен соответствующий LRC.
+Beat detection controls decoration, not lyric timing. It estimates sudden changes in volume and bass rather than producing an exact BPM grid.
 
-## Исправления устойчивости
+## Updating
 
-Расширение версии **0.2.2** проверяет, что вкладка передаёт свежие метаданные и выбрана в LyricFlow, прежде чем включать её звук. Если появляется просьба обновить вкладку, нажмите F5 на музыкальной странице, запустите песню и повторите «Эффекты из этой вкладки». Ошибка проверки не останавливает уже подключённый поток другой вкладки. После обновления файлов расширения нажмите ↻ на карточке LyricFlow в `chrome://extensions`, затем обновите музыкальную страницу и заново включите захват.
+First choose **Quit LyricFlow** from the tray. Closing only the studio or a browser tab may leave the old server running.
 
-Событие загрузки `stalled` больше не создаёт ложную паузу при продолжающемся воспроизведении. Резервные часы Windows не останавливаются на 60-й секунде при старой временной метке. Закрытие окон захвата освобождает их браузерные страницы и убирает окна из списка приложения.
-
-## Оформление
-
-Кнопки **ENG / РУС** в шапке панели переключают язык интерфейса и сохраняют выбор на этом компьютере. Язык применяется к панели, служебным сообщениям оверлея и меню настольного приложения. Подключённое расширение получает выбор при подключении или следующей проверке связи (до 20 секунд). Названия песен, исполнители, введённые данные и сами тексты песен не переводятся.
-
-**Сбросить оформление** вверху раздела возвращает стандартный стиль, шрифт, цвета, обводку, свечение, анимацию и все настройки эффектов. Сброс применяется сразу. По умолчанию эффекты под бит выключены. Язык, источник музыки, токены, синхронизация, размер и положение холста, а также системные настройки сохраняются. Несохранённые поля других разделов также остаются в форме.
-
-Если строки переключаются резко, проверьте **Длительность анимации** и **Интенсивность движения**. Например, 90 мс — почти мгновенный переход. Для более спокойного движения можно выставить 650 мс и интенсивность 0,55. Эти параметры меняют движение строки, а не её таймкод. В Cinematic следующая строка плавно перемещается в центр, а текущая уходит наверх: содержимое трёх строк не заменяется мгновенно. Текущая строка не гаснет до нулевой прозрачности при смене. Настройки по умолчанию — 420 мс и интенсивность 1.
-
-| Режим | Назначение |
-|---|---|
-| Cinematic | Предыдущая, текущая и следующая строки с плавными переходами |
-| Minimal | Только текущая строка |
-| Karaoke | Подсветка слов при наличии Enhanced LRC |
-| Compact | Компактное оформление субтитров |
-
-В **Оформлении** доступны шрифт, размер, насыщенность, цвета, обводка, тень, свечение, межстрочный интервал, ширина, выравнивание и длительность перехода. В **Оверлее** задаются размер холста и положение текста в процентах.
-
-Настройки формы применяются после **Сохранить изменения**. Preset, выбор источника и кнопки offset в студии применяются сразу. Настройки `Скрывать при отсутствии текста` и `Скрывать на паузе` находятся во **Воспроизведении**.
-
-## OBS и TikTok Live Studio
-
-При нагрузке декоративные эффекты ограничены 30 кадрами/с и отдельным холстом до 1280×720 пикселей, который масштабируется до размера источника. Сам текст остаётся в исходном разрешении. Пропущенные кадры эффектов не накапливаются: после задержки показывается актуальная строка песни. Это уменьшает расход ресурсов, но не гарантирует плавность при исчерпании памяти или полной загрузке компьютера другими программами.
-
-Для OBS:
-
-1. В студии LyricFlow нажмите **Копировать URL**.
-2. В OBS добавьте источник **Браузер / Browser Source** и вставьте URL.
-3. Задайте размер, соответствующий холсту LyricFlow, например **1920 × 1080**, и 60 FPS.
-4. Разместите источник над захватом игры или камерой.
-5. Оставьте LyricFlow и музыкальный браузер работающими во время эфира.
-
-HTML-фон прозрачен. Не удаляйте часть `#token=...` из скопированного URL: это отдельный токен чтения оверлея. Этот URL содержит доступ к оверлею — не публикуйте его в репозитории или скриншотах настроек.
-
-В TikTok Live Studio используйте источник **«Ссылка» / Browser Source**, если он доступен в вашей версии. Кнопка **«Копировать URL»** теперь выдаёт адрес `/overlay.html#token=…`: он проходит проверку формата ссылки в установленной версии TikTok 1.39.6, в отличие от короткого `/overlay` на адресе `127.0.0.1`. Браузерный источник получает исходную прозрачность и не требует хромакея. Старый адрес сохранён. Альтернатива: меню LyricFlow в трее → **Transparent capture window** или **Chroma capture window**, затем захват окна в программе трансляции. Хромакей может портить полупрозрачные строки, свечение и частицы; это запасной вариант. Реальная прозрачность захвата окна зависит от программы и метода захвата.
-
-Пошаговые примечания: [OBS](docs/OBS.md), [TikTok Live Studio](docs/TIKTOK.md). Работа непосредственно внутри OBS/TikTok ещё не подтверждена тестами проекта.
-
-## Обновление
-
-Сначала полностью завершите приложение через **Quit LyricFlow** в трее. Закрытие одной вкладки или окна может оставить сервер работать. Начиная с 0.3.1 launcher предупреждает о несовпадении версии работающего сервера; более старые launcher могли молча подключать новую панель к старому серверу.
-
-Для Git-клона без собственных незакоммиченных изменений:
+From your project folder, with any local source changes already committed:
 
 ```powershell
 git pull --ff-only
-powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup.ps1
 .\Start-LyricFlow.cmd
 ```
 
-Если вы меняли исходники, сохраните изменения отдельным коммитом перед обновлением. Для готовой сборки замените всю папку приложения вместе с `_internal`, затем запустите новый EXE.
+Then:
 
-После обновления кода расширения:
+1. Open `chrome://extensions` or `edge://extensions` and click **↻** on LyricFlow's card. The current extension version is **0.2.2**.
+2. Reload your music tabs and the studio page.
+3. On your music tab, click **Effects from this tab** again.
+4. Refresh the overlay browser source in your streaming application.
 
-1. Откройте `chrome://extensions` / `edge://extensions`.
-2. Нажмите **↻** на карточке LyricFlow. Для этой версии ожидается **0.2.0**.
-3. Обновите музыкальные вкладки и панель LyricFlow.
-4. Снова нажмите **Эффекты из этой вкладки** для подключения звука.
+For a prebuilt installation, replace the complete application folder, including `_internal`. Settings and cached lyrics are stored separately from the app. If you moved the unpacked extension folder, load its new location in the browser.
 
-Если переместили папку `extension`, браузер может продолжать использовать старый путь. В таком случае загрузите новую папку как распакованное расширение и подключите её токеном. Настройки и кеш приложения находятся отдельно от программы и обычно сохраняются при обновлении.
+## Troubleshooting
 
-## Решение проблем
-
-| Проблема | Что проверить |
+| Problem | What to do |
 |---|---|
-| Закрылась вкладка панели | Откройте `http://127.0.0.1:8765/`; если сервер остановлен, запустите приложение |
-| Панель просит токен | Повторно запустите launcher либо используйте `%LOCALAPPDATA%\LyricFlow\token.txt` |
-| После обновления всё выглядит по-старому | Завершите старый сервер через трей, запустите новую версию, обновите страницу; версию сервера показывает `/api/health` |
-| Ошибка 404 при открытии личного оверлея | Панель могла подключиться к старому серверу. Завершите LyricFlow через трей и запустите `Start-LyricFlow.cmd` или новый EXE вместе с его `_internal`; обновите панель |
-| Движок подключён, но выбранная вкладка недоступна | Нажмите **Включить автовыбор** в студии или выберите текущий источник в списке **Источник** |
-| Личный оверлей раньше исчезал без музыки | В 0.3.1 видна карточка ожидания/паузы. Меню появляется под текстом; закрыть его можно кнопкой **× Закрыть** |
-| Расширение показывает `!` | Проверьте, что сервер запущен, токен верный и порты совпадают |
-| Расширение показывает `ON`, но трека нет | Обновите музыкальную вкладку после установки расширения и запустите воспроизведение |
-| Песня определилась, но текста нет | Проверьте статус поиска; plain lyrics не имеют таймкодов. Используйте ручной поиск или импорт LRC |
-| Текст от другой версии песни | Проверьте исполнителя, длительность, live/remix-вариант и ручной выбор результата |
-| Эффекты не включаются | Сохраните `Включить эффекты под бит`, начните захват через значок расширения на музыкальной вкладке, проверьте индикатор уровня |
-| Ошибка `Extension has not been invoked` | Откройте значок расширения именно на музыкальной вкладке и нажмите кнопку захвата; служебные страницы Chrome не захватываются |
-| Музыка играет, а эффектов нет | Проверьте выбранный источник, синхронизированный текст, auto-hide, тишину/громкость вкладки и reduced motion |
-| Нет свежих данных звука | Повторно подключите вкладку; при нескольких источниках закрепите захватываемую вкладку в студии |
-| Музыка пропала после начала захвата | Остановите захват в расширении, обновите музыкальную вкладку и попробуйте снова |
-| OBS показывает пустоту | Проверьте URL целиком с fragment-токеном, доступность сервера, текущую строку и настройки скрытия |
-| Порт занят другим приложением | Запустите с `--port 8766`, укажите этот порт в расширении и используйте новый URL панели/оверлея |
+| `py`, `node`, `npm` or `git` is not found | Install the requirements and reopen PowerShell. The setup script uses `py -3.13` and `npm.cmd` |
+| Extension cannot connect | Start LyricFlow, check port 8765 and copy the connection token from System |
+| Invalid token | Use **System → Copy connection token**, not the token from a stream URL |
+| Extension is ON, but no track appears | Reload the music tab after installing/updating the extension, then play a song |
+| Selected tab is unavailable | Click **Enable automatic selection** in the studio or choose the current music source |
+| Track appears, but lyrics do not | Read the lyric status; try manual search or import a timed LRC |
+| Music plays, but effects are absent | Enable and save beat effects, capture the music tab, check the selected source and audio meter; reduced-motion settings suppress animation |
+| The tab is not sending metadata | Reload that tab with F5, play the song and reconnect effects |
+| A different source is selected | Select the captured music tab in the studio, or enable automatic selection |
+| Music stops after starting capture | Stop capture in the extension, reload the music tab and reconnect it |
+| TikTok rejects the link | Copy a fresh URL from LyricFlow and keep `/overlay.html` plus the full token fragment |
+| Empty stream overlay | Check that the server is running, the full URL is present, and timed lyrics are available; also check pause/hide settings |
+| The personal Resize button does nothing | Drag it; a simple click does not resize the window |
+| Old UI, old animations or a 404 after updating | Fully quit the old server, rerun setup, restart LyricFlow and refresh the studio/stream source |
 
-Журнал доступен в **Система → Показать журнал** и в `%LOCALAPPDATA%\LyricFlow\lyricflow.log`. Перед публикацией журнала проверьте его содержимое; токены и собственный кеш текстов в отчёт прикладывать не нужно.
+Logs are available under **System → Show log** and in `%LOCALAPPDATA%\LyricFlow\lyricflow.log`. When reporting a problem, include the app/extension versions, browser and steps to reproduce. Remove tokens and private data from logs or screenshots before sharing them.
 
-## Данные и конфиденциальность
+## Local data and privacy
 
-Папка по умолчанию: `%LOCALAPPDATA%\LyricFlow`. В ней находятся SQLite с настройками и кешем, `token.txt`, `overlay-token.txt` и ротируемые журналы. Для резервной копии завершите приложение и скопируйте эту папку в безопасное место.
+Settings, lyric cache, tokens and logs live in **`%LOCALAPPDATA%\LyricFlow`**. To back them up, quit the app and copy this folder. You can clear the lyric cache from System.
 
-- Метаданные и позиция передаются расширением локальному серверу. Токен не выдаётся JavaScript страницы музыкального сайта.
-- Для поиска LRCLIB получает название и исполнителя. При включённом сравнении каталогов эти метаданные получает также lyrics.ovh; аудио на внешние серверы не отправляется.
-- При включённых эффектах звук выбранной вкладки анализируется локально в памяти. В сервер поступают только числовые уровни громкости и баса. Аудиофайл не записывается; микрофон и общий системный звук не захватываются.
-- По умолчанию сервер слушает `127.0.0.1`. REST API управления защищён токеном, оверлей использует отдельный токен только для чтения.
-- Кеш ограничен 500 записями поиска и 64 МиБ JSON-данных; физический SQLite-файл может быть больше. Очистка доступна через панель.
+- Track metadata and playback position are sent to the local server. Catalog searches send title/artist information to LRCLIB and, when enabled, lyrics.ovh.
+- Tab audio is analyzed locally in memory. Only numeric volume/bass levels go to the backend; audio is not recorded or uploaded. The microphone and system-wide audio output are not captured.
+- The server listens on `127.0.0.1` by default. Control requests and the overlay use separate tokens. Do not publish your connection token or your personal overlay URL.
+- Local tokens, databases, dependencies, logs and build artifacts are excluded from Git.
 
-Не добавляйте пользовательскую папку данных в Git. `.gitignore` исключает токены, базы, `.env`, журналы, зависимости и результаты сборки.
+Optional LAN access is intended for a trusted local network and takes effect after restarting. It does not add TLS. For OBS on another computer, use the LyricFlow computer's LAN address instead of `127.0.0.1` and configure the firewall as needed.
 
-### Переменные окружения
+## Development and building
 
-| Переменная | Назначение |
-|---|---|
-| `LYRICFLOW_DATA_DIR` | Другая папка настроек, кеша и токенов |
-| `LYRICFLOW_PORT` | Порт вместо 8765; также доступен `--port` |
-| `LYRICFLOW_USER_AGENT` | Идентификатор приложения для LRCLIB |
-
-`.env.example` — справка: приложение **не загружает `.env` автоматически**. Пример PowerShell:
-
-```powershell
-$env:LYRICFLOW_PORT = '8766'
-.\.venv\Scripts\python.exe -m desktop.launcher --headless
-```
-
-Опция **Доступ из локальной сети** в панели применяется после перезапуска. Для OBS на другом ПК нужен IP компьютера с LyricFlow вместо `127.0.0.1` и, возможно, отдельное правило Windows Firewall. LAN не использует TLS и предназначен для доверенной сети; не открывайте порт в интернет.
-
-## Разработка и проверки
-
-Команды выполняются из корня проекта после установки зависимостей:
+Run these commands from the repository root after setup:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest tests/unit tests/integration -q
 .\.venv\Scripts\python.exe -m ruff check backend desktop scripts tests
+node --test tests/extension/background.test.cjs tests/extension/options.test.cjs tests/extension/media.test.cjs
 npm.cmd --prefix frontend test
 npm.cmd --prefix frontend run build
 ```
 
-Браузерные E2E используют отдельный профиль Chromium, тестовый backend на **18865**, собственный WAV и собственные строки. Они не изменяют пользовательский профиль Chrome:
+Browser tests use an isolated Chromium profile, a fixture server on port **18865**, original test lyrics and fixture audio:
 
 ```powershell
 .\.venv\Scripts\python.exe -m playwright install chromium
@@ -348,57 +269,48 @@ $env:LYRICFLOW_E2E = '1'
 .\.venv\Scripts\python.exe -m pytest tests/e2e -q
 ```
 
-Проверка реального `tabCapture` вынесена отдельно и требует ручного действия в открывшемся тестовом браузере. После сообщения готовности нажмите `Alt+Shift+L` на вкладке с собственным тестовым аудио; затем тест проверяет реакцию на неё, тишину при звуке другой вкладки и остановку:
+Do not run these E2E tests in parallel: they share a port. Real tab-capture acceptance is a separate opt-in test requiring a manual browser gesture; see [the Russian development guide](README.ru.md#разработка-и-проверки). Renderer tests using injected audio levels do not prove that browser capture permission was granted.
+
+### Server-only mode
 
 ```powershell
-$env:LYRICFLOW_CAPTURE_E2E = '1'
-.\.venv\Scripts\python.exe -m pytest tests/e2e/test_tab_audio.py -s -q
+.\.venv\Scripts\python.exe -m desktop.launcher --headless
 ```
 
-Обычный прогон пропускает эту ручную проверку. Программное открытие popup не заменяет разрешающее действие пользователя. Не запускайте E2E параллельно: тестовый порт общий.
+Keep the terminal open, use [the dashboard](http://127.0.0.1:8765/), and stop the server with Ctrl+C. Personal and native capture windows require the desktop launcher instead.
 
-Состояние проверок описано в [docs/TEST-RESULTS.md](docs/TEST-RESULTS.md). Автотесты проверяют разбор LRC, выбор источника, API, числовой анализ ударов, отрисовку, паузу и потерю данных. Полная цепочка реального захвата вкладки через кнопку Chrome остаётся отдельной ручной проверкой; тесты с подставными аудиоданными не доказывают её прохождение.
+Optional environment variables: `LYRICFLOW_DATA_DIR` changes the data folder, `LYRICFLOW_PORT` changes the port, and `LYRICFLOW_USER_AGENT` sets the LRCLIB client identifier. `.env.example` is a reference; `.env` is **not loaded automatically**. If you change the port, update the extension and overlay URL too.
 
-Для профилирования есть `scripts/benchmark.py`, для отдельной сетевой диагностики — `scripts/provider_smoke.py` и `scripts/live_smoke.py`. Старые измерения производительности относятся к версии 0.1.0 и не измеряют новые эффекты.
+### Building the Windows app
 
-## Сборка Windows-приложения
-
-Перед сборкой завершите EXE, если он запущен из целевой папки. Стандартный скрипт собирает интерфейс, выполняет unit/integration-тесты и запускает PyInstaller:
+After setup, run:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\build.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build.ps1
 ```
 
-Результат: `dist/v0.3.1/LyricFlow/LyricFlow.exe` вместе с `_internal`, расширением, документацией и уведомлениями о лицензиях. Скрипт определяет номер версии из backend и отказывается перезаписывать уже существующий EXE: сначала закройте его и сохраните прежнюю папку под другим именем. В `release` создаются ZIP исходников и расширения, а также `SHA256SUMS.txt`. Готовая папка приложения не архивируется этим скриптом автоматически.
+This builds the interface, runs Python unit/integration tests and packages the desktop app. Output: **`dist/v0.3.1/LyricFlow/LyricFlow.exe`**, alongside `_internal`, the extension, documentation and license notices. Keep the entire directory when distributing it.
 
-Чтобы собрать отдельно от существующей установки:
+The build script refuses to overwrite an existing EXE in its destination. Close that application and preserve its old folder under a different name before rebuilding. The release script also creates source/extension ZIP files and checksums under `release`; it does not automatically ZIP the complete app directory. Builds are unsigned; an installer and automatic updates are not implemented.
 
-```powershell
-npm.cmd --prefix frontend run build
-.\.venv\Scripts\python.exe -m PyInstaller --noconfirm --distpath dist/v0.3.1 LyricFlow.spec
-.\.venv\Scripts\python.exe scripts\release.py --dist-dir dist/v0.3.1/LyricFlow --version 0.3.1
-```
-
-Сборка не подписана. Установщик, автообновление и публикация бинарников в GitHub Releases не реализованы.
-
-## Структура проекта
+### Project layout
 
 ```text
-backend/app/        FastAPI, модели, источники, LRCLIB, LRC, часы, кеш, анализ ударов
-desktop/           PySide6 launcher, трей, прозрачное и chroma-окна
-extension/         Manifest V3, адаптеры, WebSocket, tabCapture и Web Audio
-frontend/src/      TypeScript, панель, прозрачный оверлей и canvas-эффекты
-tests/unit/        Разбор текста, сопоставление и анализ числовых аудиоданных
-tests/integration/ API, провайдер, хранение и транспорт
-tests/e2e/         Chromium, расширение, отрисовка и ручной тест tabCapture
-scripts/           Установка, сборка, упаковка и диагностические прогоны
-docs/              Архитектура, ограничения, интеграции и результаты проверок
+backend/app/    API, lyrics providers, LRC parsing, playback clocks, cache, beat analysis
+desktop/        Windows launcher, tray, personal and capture windows
+extension/      Browser metadata bridge, tab capture and Web Audio
+frontend/src/   Studio, translations, lyric transitions and visual effects
+tests/          Unit, integration, extension and browser tests
+scripts/        Setup, builds, packaging and diagnostics
+docs/           Architecture, integration notes and verification reports
 ```
 
-Подробности: [архитектура и API](docs/ARCHITECTURE.md), [известные ограничения](docs/KNOWN-LIMITATIONS.md), [исправления](docs/FIXES.md). Стек: Python / FastAPI / SQLite / PySide6, TypeScript / Vite, Chrome Manifest V3 / Web Audio.
+Stack: Python, FastAPI, SQLite, PySide6, TypeScript, Vite, Manifest V3 and Web Audio. More detail, in Russian: [Architecture](docs/ARCHITECTURE.md) · [Test results](docs/TEST-RESULTS.md) · [Known limitations](docs/KNOWN-LIMITATIONS.md).
 
-## Ограничения и лицензия
+## Limitations and license
 
-LyricFlow находится в beta. Нет гарантии наличия текста для каждой песни или совпадения таймкодов с видеомонтажом. DRM, закрытые плееры, изменения DOM музыкальных сайтов и ограничения фоновых вкладок могут мешать работе. WinRT зависит от данных, которые публикует проигрыватель. Многочасовые игровые сессии и производительность эффектов на разных ПК требуют дальнейшей проверки.
+LyricFlow is beta. Timed lyrics are not available for every song, and a recording may differ from the catalog version. DRM, closed players, site changes and browser background-tab restrictions can prevent detection or capture. Windows fallback depends on the metadata exposed by the player. Long gaming/streaming sessions and different hardware need further testing.
 
-Лицензия исходников — **[MIT](LICENSE)**. Условия сторонних компонентов, включая Qt/PySide6, описаны в [THIRD-PARTY.md](docs/THIRD-PARTY.md). Музыка и тексты песен не становятся свободными от авторских прав из-за доступности через API: права на их публичную трансляцию проверяются отдельно. Скачанный кеш реальных текстов в репозиторий не включён; примеры LRC и строки на тестовых скриншотах — собственные тестовые данные проекта.
+Effects use a separate rendering budget of up to 30 updates per second and 1280 × 720 pixels; text remains at the source resolution. This reduces decoration cost but does not guarantee smooth output when the computer is fully loaded.
+
+Source code is licensed under **[MIT](LICENSE)**. See [third-party notices](docs/THIRD-PARTY.md) for dependencies, including Qt/PySide6. The code license does not grant rights to music or lyrics. Downloaded lyric caches are not included in this repository.

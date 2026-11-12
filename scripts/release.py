@@ -23,7 +23,7 @@ def main():
         raise SystemExit("Build LyricFlow.spec first")
     for folder in ["extension", "docs"]:
         shutil.copytree(ROOT / folder, destination / folder, dirs_exist_ok=True)
-    for name in ["README.md", "LICENSE"]:
+    for name in ["README.md", "README.ru.md", "LICENSE"]:
         shutil.copy2(ROOT / name, destination / name)
     notices = destination / "third-party-licenses"
     manifest = []
@@ -69,6 +69,7 @@ def main():
         ROOT / name
         for name in [
             "README.md",
+            "README.ru.md",
             "LICENSE",
             "pyproject.toml",
             "requirements-lock.txt",
